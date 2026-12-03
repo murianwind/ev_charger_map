@@ -2,7 +2,7 @@ services:
   ev-charger-all-in-one:
     build: .
     container_name: ev-charger-all-in-one
-    restart: unless-stopped
+    restart: always
     environment:
       RUNNER_NAME: home-pc-runner
       RUNNER_SCOPE: repo
