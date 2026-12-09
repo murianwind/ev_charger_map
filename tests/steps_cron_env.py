@@ -21,7 +21,7 @@ VALUES = {
 @pytest.fixture
 def cron_env(tmp_path):
     return types.SimpleNamespace(
-        path=tmp_path / "etc" / "environment", env=dict(VALUES), result=None, creation_mode=None, empty=None
+        path=tmp_path / "etc" / "environment", env=dict(VALUES), result=None, move_states=None, empty=None
     )
 
 
@@ -45,10 +45,13 @@ def variable_empty(cron_env, name):
     cron_env.empty = name
 
 
-@given("크론 환경변수 파일이 권한 644로 이미 있다")
+OLD_TOKEN = "OLD-TOKEN-111"
+
+
+@given("크론 환경변수 파일이 권한 644로 이전 토큰과 함께 이미 있다")
 def loose_file_exists(cron_env):
     cron_env.path.parent.mkdir(parents=True, exist_ok=True)
-    cron_env.path.write_text("OLD=1\n", encoding="utf-8")
+    cron_env.path.write_text(f"ACCESS_TOKEN={OLD_TOKEN}\n", encoding="utf-8")
     cron_env.path.chmod(0o644)
 
 
@@ -58,22 +61,28 @@ def write_env_file(cron_env):
     cron_env.result = run_shell(SCRIPT, str(cron_env.path), env=cron_env.env)
 
 
-@when("파일을 만드는 순간의 권한을 기록하며 크론 환경변수 파일을 만들면")
-def write_env_file_recording_creation_mode(cron_env, tmp_path):
-    """스크립트가 파일을 열어 내용을 쓰는 첫 순간의 권한을 본다.
+@when("옮기는 순간의 상태를 기록하며 크론 환경변수 파일을 만들면")
+def write_env_file_recording_move(cron_env, tmp_path):
+    """토큰을 쓴 임시 파일을 제자리로 옮기는 순간(mv 호출 직전)의 상태를 기록한다.
 
-    만든 뒤에 chmod하면 그 사이에 다른 사용자가 읽을 수 있다. BASH_ENV로 `chmod`를 가로채
-    호출 시점의 파일 권한을 기록해(= chmod 직전의 권한) 만들 때부터 막혀 있었는지 확인한다.
+    토큰이 느슨한 권한의 파일에 들어간 적이 없어야 한다. BASH_ENV로 `mv`를 가로채 (1) 옮기려는
+    임시 파일의 권한과 (2) 그 시점에 목적지 파일에 새 토큰이 이미 들어 있는지를 남긴다.
     """
     cron_env.path.parent.mkdir(parents=True, exist_ok=True)
-    log = tmp_path / "mode_before_chmod.txt"
-    hook = tmp_path / "chmod_hook.sh"
+    log = tmp_path / "move_state.txt"
+    hook = tmp_path / "mv_hook.sh"
     hook.write_text(
-        f'chmod() {{ stat -c %a "${{@: -1}}" >> "{log}"; command chmod "$@"; }}\n', encoding="utf-8"
+        'mv() {\n'
+        '  local src="${@: -2:1}" dest="${@: -1}" found\n'
+        f'  found=$(grep -c "ACCESS_TOKEN={TOKEN}" "$dest" 2>/dev/null || true)\n'
+        f'  echo "$(stat -c %a "$src") ${{found:-0}}" >> "{log}"\n'
+        '  command mv "$@"\n'
+        '}\n',
+        encoding="utf-8",
     )
     env = {**cron_env.env, "BASH_ENV": str(hook)}
     cron_env.result = run_shell(SCRIPT, str(cron_env.path), env=env)
-    cron_env.creation_mode = log.read_text(encoding="utf-8").split() if log.exists() else []
+    cron_env.move_states = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
 
 
 @then(parsers.parse("크론 환경변수 파일의 권한은 {mode}이다"))
@@ -82,10 +91,30 @@ def file_mode_is(cron_env, mode):
     assert _mode(cron_env.path) == f"0o{mode}"
 
 
-@then(parsers.parse("만들어진 순간의 권한은 {mode}이다"))
-def creation_mode_is(cron_env, mode):
-    # chmod를 부르기 직전(= 파일을 만들고 내용을 쓴 직후)의 권한이 이미 600이어야 한다.
-    assert cron_env.creation_mode == [mode], cron_env.creation_mode
+@then(parsers.parse("옮기기 직전의 임시 파일 권한은 {mode}이다"))
+def temp_file_mode_is(cron_env, mode):
+    assert len(cron_env.move_states) == 1, cron_env.move_states  # 옮기기는 정확히 한 번
+    assert cron_env.move_states[0].split()[0] == mode, cron_env.move_states
+
+
+@then("그때까지 기존 파일에는 새 토큰이 들어 있지 않았다")
+def destination_had_no_new_token(cron_env):
+    assert cron_env.move_states[0].split()[1] == "0", cron_env.move_states
+
+
+@then("크론 환경변수 파일에 이전 토큰이 남아 있지 않다")
+def old_token_gone(cron_env):
+    assert OLD_TOKEN not in cron_env.path.read_text(encoding="utf-8")
+
+
+@then(parsers.parse('크론 환경변수 파일에 "{line}" 줄이 있다'))
+def file_has_line(cron_env, line):
+    assert line in cron_env.path.read_text(encoding="utf-8").splitlines()
+
+
+@then("크론 환경변수 스크립트는 성공으로 끝난다")
+def script_succeeded(cron_env):
+    assert cron_env.result.returncode == 0, cron_env.result.stderr
 
 
 @then("크론 환경변수 파일에 ACCESS_TOKEN, REPO_URL, RUNNER_NAME이 들어 있다")

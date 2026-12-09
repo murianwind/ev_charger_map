@@ -249,7 +249,8 @@ rebase로 다시 시도하고, 같은 파일이 충돌할 때만 스크립트를
 보이기 때문입니다. 러너 이미지는 버전 태그와 digest로 고정되어 있고(`Dockerfile`),
 새 버전은 Dependabot(`.github/dependabot.yml`)이 주 1회 PR로 알려 줍니다.
 cron이 읽는 환경변수 파일(`/etc/environment`, 토큰과 웹훅 주소가 들어 있음)은 컨테이너가
-시작할 때 `write_cron_env.sh`가 만들며, 만들 때부터 소유자만 읽고 쓸 수 있는 권한(600)입니다.
+시작할 때 `write_cron_env.sh`가 만듭니다. 600 임시 파일에 다 쓴 뒤 제자리로 옮기므로, 재시작으로
+예전 644 파일이 남아 있어도 새 토큰이 느슨한 권한의 파일에 들어가는 순간이 없습니다.
 재배포 뒤에는 `docker exec ev-charger-all-in-one stat -c '%a %U' /etc/environment`가
 `600 root`로 나오면 됩니다.
 

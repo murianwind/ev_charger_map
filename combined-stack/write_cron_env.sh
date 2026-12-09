@@ -13,16 +13,18 @@ OUT="${1:?사용법: write_cron_env.sh <출력 파일>}"
 : "${REPO_URL:?REPO_URL 환경변수가 필요합니다 (예: https://github.com/Murianwind/ev_charger_map)}"
 : "${RUNNER_NAME:?RUNNER_NAME 환경변수가 필요합니다 (헬스체크가 이 이름으로 러너 상태를 조회함)}"
 
-# 저장소 쓰기 권한이 있는 토큰이 든 파일이다. 만든 뒤에 권한을 줄이면 그 사이에 다른
-# 사용자가 읽을 수 있으므로, 만들 때부터 소유자만 읽고 쓰게 umask를 먼저 좁힌다.
+# 저장소 쓰기 권한이 있는 토큰이 든 파일이다. 토큰이 느슨한 권한의 파일에 한 순간이라도
+# 들어가면 안 된다. 컨테이너를 재시작(재생성이 아님)하면 예전 권한(644)으로 만든 파일이
+# 그대로 남아 있는데, 거기에 덮어쓰면 권한은 그대로이므로 쓰는 동안 새 토큰이 644 파일에
+# 들어간다. 그래서 같은 폴더에 600 임시 파일(mktemp는 항상 600으로 만든다)을 만들어 다 쓴 뒤
+# 제자리로 옮긴다. 옮기기(rename)는 한 번에 일어나서 읽는 쪽이 쓰다 만 파일을 볼 일도 없다.
 umask 077
+TMP_FILE=$(mktemp "${OUT}.XXXXXX")
+trap 'rm -f -- "$TMP_FILE"' EXIT
 {
   echo "ACCESS_TOKEN=${ACCESS_TOKEN}"
   echo "REPO_URL=${REPO_URL}"
   echo "RUNNER_NAME=${RUNNER_NAME}"
   echo "DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}"
-} > "$OUT"
-
-# 컨테이너를 재시작(재생성이 아님)하면 예전 권한(644)으로 만들어진 파일이 그대로 남아 있고,
-# 덮어쓰기는 기존 파일의 권한을 바꾸지 않으므로 여기서 한 번 더 조인다.
-chmod 600 "$OUT"
+} > "$TMP_FILE"
+mv -f -- "$TMP_FILE" "$OUT"
