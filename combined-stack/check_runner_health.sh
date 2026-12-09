@@ -49,7 +49,4 @@ fi
 # 뒤 종료하는 로직이 이미 있어서, 강제 종료보다 훨씬 깨끗하게 복구된다.
 # 컨테이너가 종료되면 docker-compose의 restart: unless-stopped 정책이
 # 다시 띄워주고, 그 시점에 새로 깨끗하게 등록을 시도한다.
-#
-# RESTART_TARGET_PID는 시험에서 PID 1 대신 다른 프로세스를 맞히기 위한 장치다.
-# 운영에서는 설정하지 않으므로 항상 1이다.
-kill "${RESTART_TARGET_PID:-1}"
+kill 1

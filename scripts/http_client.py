@@ -67,6 +67,10 @@ def fetch_json(url, quota_marker=None, extra_headers=None, timeout_sec=CURL_TIME
     extra_headers는 {"Authorization": "..."} 같은 추가 헤더가 필요한 API
     (예: 카카오)를 위한 것이다.
 
+    url이나 헤더 값에 줄바꿈이 있으면 curl을 부르기 전에 ValueError를 낸다. 호출부의
+    프로그래밍 오류이지 재시도할 일시적 실패가 아니라서 FetchError로 바꾸지 않는다
+    (줄바꿈을 그대로 넘기면 curl 설정에 줄이 하나 더 끼어들 수 있다).
+
     timeout_sec는 응답이 유난히 느린 서버(예: supercharge.info)에만 길게
     준다. compressed=True면 gzip 등 압축 전송을 요청해(curl --compressed)
     큰 응답의 전송량을 줄인다.

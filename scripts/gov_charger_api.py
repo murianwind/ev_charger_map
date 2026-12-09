@@ -296,6 +296,11 @@ def _fetch_all_pages(operation, service_key, extra_params=None, num_of_rows=MAX_
 _TEXT_REASON_PREFIXES = ("text:", "name:")
 
 
+def _policy_text(item):
+    """이용 제한 여부를 읽어낼 텍스트(이용제한 사유 + 이용시간)."""
+    return f"{item.get('limitDetail') or ''} {item.get('useTime') or ''}"
+
+
 def exclusion_reason(item):
     """item을 지도에 올리지 않을 이유를 짧은 코드로 돌려준다. 올려도 되면 None."""
     if item.get("delYn") == "Y":
@@ -311,8 +316,7 @@ def exclusion_reason(item):
     if not force_include and kind_detail in EXCLUDED_KIND_DETAILS:
         return f"kindDetail:{kind_detail}"
 
-    text_fields = f"{item.get('limitDetail') or ''} {item.get('useTime') or ''}"
-    keyword_rule = RULES.non_open_match(text_fields)
+    keyword_rule = RULES.non_open_match(_policy_text(item))
     if keyword_rule:
         return f"text:{keyword_rule.text}"
     if (item.get("useTime") or "").strip().startswith(NOT_OPENED_USE_TIME_PREFIX):
@@ -333,8 +337,11 @@ def passes_filter(item):
     return exclusion_reason(item) is None
 
 
-class ExclusionLog:
-    """텍스트 규칙으로 제외된 충전소를 사유별로 모아 한 줄로 요약한다.
+class FilterLog:
+    """필터 규칙의 오판(오탐)을 점검할 때 보고 싶은 두 가지를 모아 요약한다.
+
+    - 텍스트 규칙(키워드/시설명) 때문에 제외된 충전소: 공개 충전소가 빠지는 쪽
+    - 예외 문구 덕에 제외를 면한 충전소: 제한된 곳이 공개로 보이는 반대쪽
 
     충전소 하나에 커넥터 item이 여러 개 있으므로 statId 기준으로 센다.
     """
@@ -342,22 +349,40 @@ class ExclusionLog:
     SAMPLES = 3
 
     def __init__(self):
-        self._stations = {}  # reason -> {statId: statNm}
+        self._excluded = {}  # reason -> {statId: statNm}
+        self._rescued = {}  # 예외 문구 -> {statId: statNm}
 
-    def add(self, reason, item):
+    @staticmethod
+    def _add(groups, key, item):
+        groups.setdefault(key, {})[item.get("statId")] = item.get("statNm") or ""
+
+    def add_excluded(self, reason, item):
         if reason.startswith(_TEXT_REASON_PREFIXES):
-            self._stations.setdefault(reason, {})[item.get("statId")] = item.get("statNm") or ""
+            self._add(self._excluded, reason, item)
 
-    def summary(self):
-        if not self._stations:
+    def add_rescued(self, phrase, item):
+        self._add(self._rescued, phrase, item)
+
+    @staticmethod
+    def _excluded_label(reason):
+        kind, _, label = reason.partition(":")
+        return f"시설명 {label}" if kind == "name" else label
+
+    def _format(self, title, groups, label):
+        if not groups:
             return None
         parts = []
-        for reason, stations in sorted(self._stations.items(), key=lambda entry: -len(entry[1])):
-            kind, _, label = reason.partition(":")
-            label = f"시설명 {label}" if kind == "name" else label
+        for key, stations in sorted(groups.items(), key=lambda entry: -len(entry[1])):
             examples = ", ".join(list(stations.values())[: self.SAMPLES])
-            parts.append(f"{label} {len(stations)}곳(예: {examples})")
-        return "텍스트 규칙으로 제외한 충전소: " + " / ".join(parts)
+            parts.append(f"{label(key)} {len(stations)}곳(예: {examples})")
+        return f"{title}: " + " / ".join(parts)
+
+    def summaries(self):
+        lines = [
+            self._format("텍스트 규칙으로 제외한 충전소", self._excluded, self._excluded_label),
+            self._format("예외 문구로 제외를 면한 충전소", self._rescued, str),
+        ]
+        return [line for line in lines if line]
 
 
 def to_float(value):
@@ -378,13 +403,16 @@ def build_stations(items):
     skipped_coord_mismatch = 0
     corrected_by_kakao = 0
 
-    exclusions = ExclusionLog()
+    filter_log = FilterLog()
 
     for item in items:
         reason = exclusion_reason(item)
         if reason:
-            exclusions.add(reason, item)
+            filter_log.add_excluded(reason, item)
             continue
+        rescued_by = RULES.rescued_phrase(_policy_text(item))
+        if rescued_by:
+            filter_log.add_rescued(rescued_by.text, item)
 
         stat_id = item.get("statId")
         if stat_id in skipped_stat_ids:
@@ -469,9 +497,8 @@ def build_stations(items):
             }
         )
 
-    exclusion_summary = exclusions.summary()
-    if exclusion_summary:
-        print(exclusion_summary)
+    for line in filter_log.summaries():
+        print(line)
     if skipped_bad_coord:
         print(f"좌표 누락/오류로 제외: {skipped_bad_coord}건")
     if skipped_coord_mismatch:

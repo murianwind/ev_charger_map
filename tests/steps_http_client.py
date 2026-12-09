@@ -2,7 +2,7 @@
 import types
 
 import pytest
-from pytest_bdd import given, then, when
+from pytest_bdd import given, parsers, then, when
 
 import http_client
 
@@ -77,6 +77,22 @@ def request_with_key_and_header(request_case, capsys):
 @when("따옴표가 든 주소로 JSON을 요청하면")
 def request_with_quote(request_case, capsys):
     _request(request_case, capsys, 'https://api.example.com/data?q=a"b')
+
+
+@when(parsers.parse("줄바꿈이 든 {target}로 JSON을 요청하면"))
+def request_with_newline(request_case, capsys, target):
+    if target == "주소":
+        _request(request_case, capsys, "https://api.example.com/data\nHost: evil")
+    else:
+        _request(request_case, capsys, "https://api.example.com/data", extra_headers={"X-Key": "a\nb"})
+
+
+@then("요청은 잘못된 입력 오류로 끝난다")
+def ended_with_value_error(request_case):
+    # 호출부의 프로그래밍 오류라서 재시도 대상(FetchError)이 아니다. 줄바꿈을 그대로 넘기면
+    # curl 설정 줄이 하나 더 끼어들 수 있으므로 curl을 부르기 전에 막는다.
+    assert isinstance(request_case.error, ValueError)
+    assert not isinstance(request_case.error, http_client.FetchError)
 
 
 @then("응답은 정상 응답이다")

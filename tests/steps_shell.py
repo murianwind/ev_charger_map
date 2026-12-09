@@ -3,6 +3,7 @@
 스크립트를 실제로 bash로 실행하되 curl만 가짜(tests/fakes/curl)로 바꾼다.
 """
 import json
+import os
 import shutil
 import subprocess
 import types
@@ -20,7 +21,7 @@ RUNNER = "test-runner"
 
 @pytest.fixture
 def shell_case(fake_curl, tmp_path):
-    case = types.SimpleNamespace(result=None, extra_env={}, terminated=None)
+    case = types.SimpleNamespace(result=None, extra_env={}, kill_calls=None)
     case.tmp = tmp_path / "tmp"
     case.tmp.mkdir()
 
@@ -151,37 +152,54 @@ def webhook_configured(shell_case):
 
 
 @when("러너 상태를 점검하면")
-def check_runner_health(shell_case):
-    # 스크립트는 PID 1에 종료 신호를 보낸다. 시험에서는 대신 맞을 프로세스를 따로 둔다.
-    target = subprocess.Popen(["sleep", "60"])
-    try:
-        shell_case.extra_env["RESTART_TARGET_PID"] = str(target.pid)
-        shell_case.result = run_shell(STACK / "check_runner_health.sh", env=shell_case.env())
-        try:
-            target.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            pass
-        shell_case.terminated = target.poll() is not None
-    finally:
-        if target.poll() is None:
-            target.kill()
-        target.wait()
+def check_runner_health(shell_case, tmp_path):
+    # 스크립트는 `kill 1`로 PID 1에 종료 신호를 보낸다. 운영 코드에 시험용 장치를 두는 대신,
+    # BASH_ENV로 `kill` 함수를 끼워 넣어(함수는 내장 명령보다 먼저 쓰인다) 호출 인자만 기록한다.
+    kill_log = tmp_path / "kill_calls.txt"
+    hook = tmp_path / "kill_hook.sh"
+    hook.write_text(f'kill() {{ echo "$@" >> "{kill_log}"; }}\n', encoding="utf-8")
+    shell_case.extra_env["BASH_ENV"] = str(hook)
+    shell_case.result = run_shell(STACK / "check_runner_health.sh", env=shell_case.env())
+    shell_case.kill_calls = kill_log.read_text(encoding="utf-8").splitlines() if kill_log.exists() else []
 
 
 @then("재시작은 보류된다")
 def restart_deferred(shell_case):
     assert "보류" in shell_case.result.stdout
-    assert shell_case.terminated is False
+    assert shell_case.kill_calls == []
 
 
 @then("재시작 신호는 보내지 않는다")
 def restart_not_signalled(shell_case):
-    assert shell_case.terminated is False
+    assert shell_case.kill_calls == []
 
 
 @then("재시작 신호가 전달된다")
 def restart_signalled(shell_case):
-    assert shell_case.terminated is True
+    assert shell_case.kill_calls == ["1"]  # 항상 PID 1(컨테이너의 entrypoint)에게만 보낸다
+
+
+# ---------- secure_curl.sh ----------
+
+UNSAFE_HEADERS = {
+    "큰따옴표": 'X-Test: a"b',
+    "역슬래시": "X-Test: a\\b",
+    "줄바꿈": "X-Test: a\nb",
+}
+
+
+@when(parsers.parse("secure_curl에 {kind}가 든 헤더를 넘기면"))
+def call_secure_curl_with_unsafe_header(shell_case, kind):
+    snippet = '. "$1"; secure_curl "https://example.com/" "$2" -- -o /dev/null; echo "status=$?"'
+    shell_case.result = subprocess.run(
+        ["bash", "-c", snippet, "_", str(STACK / "secure_curl.sh"), UNSAFE_HEADERS[kind]],
+        env={**os.environ, **shell_case.env()}, capture_output=True, text=True, timeout=30,
+    )
+
+
+@then(parsers.parse("secure_curl은 종료 코드 {code:d}로 끝난다"))
+def secure_curl_status(shell_case, code):
+    assert f"status={code}" in shell_case.result.stdout
 
 
 # ---------- retry_failed_update.sh ----------

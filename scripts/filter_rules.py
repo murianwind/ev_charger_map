@@ -36,6 +36,19 @@ class FilterRules:
             cleaned = cleaned.replace(phrase.text, " ")
         return next((rule for rule in self.non_open if rule.text in cleaned), None)
 
+    def rescued_phrase(self, text):
+        """예외 문구 덕분에 제외를 면한 경우 그 문구의 Rule을 돌려준다(아니면 None).
+
+        예외 문구를 지우기 전에는 키워드에 걸리는데 지운 뒤에는 걸리지 않을 때만 해당한다.
+        예외 문구는 "공개"로 보는 쪽으로만 판정을 바꾸므로, 이런 충전소가 실제로 공개인지
+        (예: '전기차 전용'이 입주민 전용 구역을 뜻하는 경우가 아닌지) 로그로 점검한다.
+        """
+        if self.non_open_match(text) is not None:
+            return None
+        if not any(rule.text in text for rule in self.non_open):
+            return None
+        return next((phrase for phrase in self.benign_phrases if phrase.text in text), None)
+
     def restricted_name_match(self, name):
         """충전소 이름에서 처음 걸리는 제외 시설명 Rule을 돌려준다(없으면 None)."""
         return next((rule for rule in self.restricted_names if rule.text in name), None)

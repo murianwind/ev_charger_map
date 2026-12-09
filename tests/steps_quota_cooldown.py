@@ -101,6 +101,17 @@ def check_in_cooldown(cooldown_case, capsys):
     cooldown_case.out = capsys.readouterr().out
 
 
+@then("쿨다운 중이다")
+def in_cooldown_now(cooldown_case):
+    assert cooldown_case.result is True
+
+
+@then("로그에 쿨다운 기록 위치가 적혀 있다")
+def cooldown_location_logged(cooldown_case):
+    # 컨테이너를 다시 만든 뒤에도 기록이 남았는지 로그만 보고 확인할 수 있어야 한다.
+    assert str(cooldown_case.path) in cooldown_case.out
+
+
 @then("쿨다운 중이 아니다")
 def not_in_cooldown(cooldown_case):
     assert cooldown_case.result is False

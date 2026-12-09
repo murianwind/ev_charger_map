@@ -24,6 +24,14 @@ def items_with_text_exclusions(rules_case):
     rules_case.items = items
 
 
+@given("정부 API 항목이 전기차 전용 문구 충전소 2곳, 입주민 한정 문구 충전소 1곳, 문구 없는 충전소 1곳이다")
+def items_with_benign_phrase(rules_case):
+    items = [gov_item("부산", i) for i in range(4)]
+    items[0]["limitDetail"] = items[1]["limitDetail"] = "전기차 전용 주차구역"
+    items[2]["limitDetail"] = "전기차 전용 입주민 한정"  # 예외 문구를 지워도 '입주민'에 걸려 제외된다
+    rules_case.items = items
+
+
 @when("충전소 목록을 만들면")
 def build_stations(rules_case, capsys):
     rules_case.stations = gov_charger_api.build_stations(rules_case.items)
@@ -42,6 +50,16 @@ def exclusion_logged(rules_case, keyword, count):
 
 @then("제외된 충전소의 이름이 예시로 로그에 적혀 있다")
 def exclusion_samples_logged(rules_case):
+    assert "예: 부산 새 충전소 0, 부산 새 충전소 1" in rules_case.out
+
+
+@then(parsers.parse('로그에 "{phrase}" 예외 문구로 제외를 면한 충전소 {count:d}곳이 적혀 있다'))
+def rescue_logged(rules_case, phrase, count):
+    assert f"예외 문구로 제외를 면한 충전소: {phrase} {count}곳" in rules_case.out
+
+
+@then("제외를 면한 충전소의 이름이 예시로 로그에 적혀 있다")
+def rescue_samples_logged(rules_case):
     assert "예: 부산 새 충전소 0, 부산 새 충전소 1" in rules_case.out
 
 

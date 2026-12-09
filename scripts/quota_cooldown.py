@@ -47,7 +47,12 @@ def in_cooldown():
         # 시간대 없는 값은 now_kst()(시간대 있음)와 비교하면 예외가 난다.
         _warn(f"쿨다운 기록 형식이 올바르지 않아 무시합니다: {COOLDOWN_FILE}")
         return False
-    return now_kst() < until
+    if now_kst() < until:
+        # 기록 위치를 남겨 두면, 컨테이너를 다시 만든 뒤에도 기록이 남았는지(볼륨 경로가
+        # 맞는지) 로그만 보고 확인할 수 있다.
+        print(f"쿨다운 기록 확인: {until.isoformat()}까지 ({COOLDOWN_FILE})")
+        return True
+    return False
 
 
 def start_cooldown():
@@ -65,6 +70,7 @@ def start_cooldown():
             os.makedirs(directory, exist_ok=True)
         with open(COOLDOWN_FILE, "w", encoding="utf-8") as f:
             f.write(tomorrow_midnight.isoformat())
+        print(f"쿨다운 기록 저장: {tomorrow_midnight.isoformat()}까지 ({COOLDOWN_FILE})")
     except OSError as err:
         _warn(f"쿨다운 기록을 저장하지 못했습니다({err}) — 다음 실행에서 한도 초과를 다시 확인하게 됩니다")
     return tomorrow_midnight
