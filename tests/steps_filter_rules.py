@@ -34,7 +34,20 @@ def items_with_benign_phrase(rules_case):
 
 @given(parsers.parse('정부 API 항목이 "{limit_detail}" 문구 충전소 {count:d}곳이다'))
 def items_with_limit_detail(rules_case, limit_detail, count):
-    rules_case.items = [{**gov_item("부산", i), "limitDetail": limit_detail} for i in range(count)]
+    # 여러 번 부르면 항목이 이어서 쌓인다(충전소 ID가 겹치지 않게 번호를 이어 붙인다).
+    start = len(rules_case.items)
+    rules_case.items += [{**gov_item("부산", start + i), "limitDetail": limit_detail} for i in range(count)]
+
+
+@given(
+    parsers.re(r'정부 API 항목이 이용제한 사유 "(?P<limit_detail>.*)", 이용시간 "(?P<use_time>.*)"인 충전소 (?P<count>\d+)곳이다')
+)
+def items_with_both_fields(rules_case, limit_detail, use_time, count):
+    # 이용제한 사유를 비워 두는 경우가 있어 빈 문자열도 받는 정규식을 쓴다.
+    start = len(rules_case.items)
+    rules_case.items += [
+        {**gov_item("부산", start + i), "limitDetail": limit_detail, "useTime": use_time} for i in range(int(count))
+    ]
 
 
 @when("충전소 목록을 만들면")
@@ -62,6 +75,37 @@ def exclusion_samples_logged(rules_case):
 def rescue_logged(rules_case, phrase, count):
     line = next(l for l in rules_case.out.splitlines() if l.startswith("예외 문구로 제외를 면한 충전소:"))
     assert f"{phrase} {count}곳(예: " in line, line
+
+
+def _text_line(rules_case, keyword):
+    prefix = f"제외 문구[{keyword}]: "
+    return next(l for l in rules_case.out.splitlines() if l.startswith(prefix))[len(prefix):]
+
+
+@then(parsers.parse('로그의 "{keyword}" 제외 문구에 "{text}" {count:d}곳이 적혀 있다'))
+def excluded_text_logged(rules_case, keyword, text, count):
+    assert f"{text} {count}곳" in _text_line(rules_case, keyword)
+
+
+@then(parsers.parse('로그의 "{keyword}" 제외 문구에 "{text}"은 없다'))
+def excluded_text_not_logged(rules_case, keyword, text):
+    assert text not in _text_line(rules_case, keyword)
+
+
+@then(parsers.parse('로그의 "{keyword}" 제외 문구는 "{text}" {count:d}곳으로 시작한다'))
+def excluded_text_logged_first(rules_case, keyword, text, count):
+    assert _text_line(rules_case, keyword).startswith(f"{text} {count}곳")
+
+
+@then(parsers.parse('로그의 "{keyword}" 제외 문구는 "{suffix}"으로 끝난다'))
+def excluded_text_logged_suffix(rules_case, keyword, suffix):
+    assert _text_line(rules_case, keyword).endswith(suffix)
+
+
+@then(parsers.parse('로그의 "{keyword}" 제외 문구는 40자 안으로 줄어 "…"로 끝난다'))
+def excluded_text_shortened(rules_case, keyword):
+    text = _text_line(rules_case, keyword).rsplit(" ", 1)[0]  # 뒤의 "1곳"을 뗀 문구
+    assert text.endswith("…") and len(text) <= 40, text
 
 
 @then("제외를 면한 충전소의 이름이 예시로 로그에 적혀 있다")

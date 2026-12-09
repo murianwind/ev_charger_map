@@ -29,11 +29,15 @@ class FilterRules:
     benign_phrases: tuple
     restricted_names: tuple
 
+    def strip_benign(self, text):
+        """text에서 예외 문구를 지운다(키워드를 찾기 전에 쓴다)."""
+        for phrase in self.benign_phrases:
+            text = text.replace(phrase.text, " ")
+        return text
+
     def non_open_match(self, text):
         """text에서 처음 걸리는 제외 키워드의 Rule을 돌려준다(없으면 None)."""
-        cleaned = text
-        for phrase in self.benign_phrases:
-            cleaned = cleaned.replace(phrase.text, " ")
+        cleaned = self.strip_benign(text)
         return next((rule for rule in self.non_open if rule.text in cleaned), None)
 
     def rescued_phrases(self, text):

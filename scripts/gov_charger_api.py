@@ -112,6 +112,8 @@ RULES = load_rules()
 # 키워드처럼 아무 위치에서나 찾으면 "07:00~20:00(일요일 미개방)"처럼 일부
 # 요일만 닫는 곳까지 빠지므로, 이용시간이 이 말로 시작할 때만 제외한다.
 NOT_OPENED_USE_TIME_PREFIX = "미개방"
+# 이 사유는 키워드 문자열이 아니라 "이용시간이 이 말로 시작한다"로 정해진다.
+_NOT_OPENED_REASON = f"text:{NOT_OPENED_USE_TIME_PREFIX}(이용시간)"
 
 # 가이드 문서 공식 zcode(시도 코드) 표. 전국을 매번 한 번에 스캔하면 하루 API
 # 호출 한도(1,000건)를 계속 위태롭게 넘나들게 되어, 요일별로 나눠 담당한다.
@@ -320,7 +322,7 @@ def exclusion_reason(item):
     if keyword_rule:
         return f"text:{keyword_rule.text}"
     if (item.get("useTime") or "").strip().startswith(NOT_OPENED_USE_TIME_PREFIX):
-        return f"text:{NOT_OPENED_USE_TIME_PREFIX}(이용시간)"
+        return _NOT_OPENED_REASON
 
     name_rule = RULES.restricted_name_match(stat_nm)
     if name_rule:
@@ -347,10 +349,13 @@ class FilterLog:
     """
 
     SAMPLES = 3
+    TEXT_SAMPLES = 5  # 사유마다 보여줄 서로 다른 문구 수
+    TEXT_MAX_LEN = 40  # 문구 한 개를 로그에 남길 최대 길이
 
     def __init__(self):
         self._excluded = {}  # reason -> {statId: statNm}
         self._rescued = {}  # 예외 문구 -> {statId: statNm}
+        self._texts = {}  # reason -> {걸린 원문: {statId, ...}}
 
     @staticmethod
     def _add(groups, key, item):
@@ -359,6 +364,27 @@ class FilterLog:
     def add_excluded(self, reason, item):
         if reason.startswith(_TEXT_REASON_PREFIXES):
             self._add(self._excluded, reason, item)
+        if reason.startswith("text:"):
+            text = self._matched_text(reason, item)
+            self._texts.setdefault(reason, {}).setdefault(text, set()).add(item.get("statId"))
+
+    @staticmethod
+    def _matched_text(reason, item):
+        """제외를 결정한 원문(이용제한 사유 또는 이용시간).
+
+        판정은 두 필드를 합쳐 예외 문구를 지운 뒤 키워드를 찾는다. 여기서도 필드마다 예외 문구를
+        지우고 찾는다. 지우지 않으면 예외 문구 속 글자("전기차 전용"의 "전용")에 걸린 필드가
+        기록되어, 실제로 제외를 결정한 다른 필드의 문구가 로그에서 빠진다.
+        """
+        if reason == _NOT_OPENED_REASON:
+            return (item.get("useTime") or "").strip()
+        keyword = reason.partition(":")[2]
+        for source in ("limitDetail", "useTime"):
+            text = (item.get(source) or "").strip()
+            if keyword in RULES.strip_benign(text):
+                return text
+        # 키워드가 두 필드에 걸쳐 있는 드문 경우("방문객" + "외 이용"): 합친 원문을 남긴다.
+        return _policy_text(item).strip()
 
     def add_rescued(self, phrase, item):
         self._add(self._rescued, phrase, item)
@@ -377,9 +403,27 @@ class FilterLog:
             parts.append(f"{label(key)} {len(stations)}곳(예: {examples})")
         return f"{title}: " + " / ".join(parts)
 
+    def _shorten(self, text):
+        return text if len(text) <= self.TEXT_MAX_LEN else text[: self.TEXT_MAX_LEN - 1] + "…"
+
+    def _text_lines(self):
+        """키워드마다 실제로 걸린 문구를 많은 순으로 보여준다.
+
+        키워드가 넓으면("불가" 등) 그 안에 공개 충전소를 뜻하는 문구가 섞여 있는지는 문구를
+        봐야 알 수 있다. 예외 문구를 정할 근거로 쓴다.
+        """
+        lines = []
+        for reason, texts in sorted(self._texts.items(), key=lambda entry: -len(self._excluded[entry[0]])):
+            ranked = sorted(texts.items(), key=lambda entry: -len(entry[1]))
+            shown = " / ".join(f"{self._shorten(text)} {len(ids)}곳" for text, ids in ranked[: self.TEXT_SAMPLES])
+            rest = len(ranked) - self.TEXT_SAMPLES
+            lines.append(f"제외 문구[{reason.partition(':')[2]}]: {shown}" + (f" / 외 {rest}종" if rest > 0 else ""))
+        return lines
+
     def summaries(self):
         lines = [
             self._format("텍스트 규칙으로 제외한 충전소", self._excluded, self._excluded_label),
+            *self._text_lines(),
             self._format("예외 문구로 제외를 면한 충전소", self._rescued, str),
         ]
         return [line for line in lines if line]
