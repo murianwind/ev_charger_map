@@ -85,6 +85,61 @@ def write_env_file_recording_move(cron_env, tmp_path):
     cron_env.move_states = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
 
 
+@when("출력 폴더가 없는 채로 크론 환경변수 파일을 만들면")
+def write_env_file_without_directory(cron_env):
+    assert not cron_env.path.parent.exists()
+    cron_env.result = run_shell(SCRIPT, str(cron_env.path), env=cron_env.env)
+
+
+@when("파일을 옮기는 단계가 실패하도록 만들고 크론 환경변수 파일을 만들면")
+def write_env_file_with_failing_move(cron_env, tmp_path):
+    cron_env.path.parent.mkdir(parents=True, exist_ok=True)
+    hook = tmp_path / "failing_mv_hook.sh"
+    hook.write_text("mv() { return 1; }\n", encoding="utf-8")  # 임시 파일을 만든 뒤 옮기기에서 실패
+    cron_env.result = run_shell(SCRIPT, str(cron_env.path), env={**cron_env.env, "BASH_ENV": str(hook)})
+
+
+@given("이전 실행이 남긴 임시 파일과 이름이 비슷한 다른 파일이 출력 폴더에 있다")
+def stale_temp_and_lookalikes(cron_env):
+    folder = cron_env.path.parent
+    folder.mkdir(parents=True, exist_ok=True)
+    stale = folder / "environment.tmp.ABCDEF"  # 스크립트의 임시 파일 이름(.tmp. + 6글자)
+    stale.write_text(f"ACCESS_TOKEN={OLD_TOKEN}\n", encoding="utf-8")
+    stale.chmod(0o600)
+    # 접미사가 6글자(backup)여도 .tmp. 모양이 아니면 지우면 안 된다.
+    (folder / "environment.backup").write_text("다른 용도의 파일\n", encoding="utf-8")
+    (folder / "environment.d").mkdir()
+
+
+@then("이전 실행이 남긴 임시 파일은 지워졌다")
+def stale_temp_removed(cron_env):
+    assert cron_env.result.returncode == 0, cron_env.result.stderr
+    assert not (cron_env.path.parent / "environment.tmp.ABCDEF").exists()
+
+
+@then("이름이 비슷한 다른 파일은 그대로 남아 있다")
+def lookalikes_untouched(cron_env):
+    folder = cron_env.path.parent
+    assert (folder / "environment.backup").read_text(encoding="utf-8") == "다른 용도의 파일\n"
+    assert (folder / "environment.d").is_dir()
+
+
+@then("출력 폴더에는 환경변수 파일만 남아 있다")
+def only_env_file_left(cron_env):
+    assert cron_env.result.returncode == 0, cron_env.result.stderr
+    assert [p.name for p in cron_env.path.parent.iterdir()] == [cron_env.path.name]
+
+
+@then("출력 폴더에는 아무 파일도 남아 있지 않다")
+def nothing_left(cron_env):
+    assert list(cron_env.path.parent.iterdir()) == []
+
+
+@then("출력 폴더는 만들어지지 않았다")
+def directory_not_created(cron_env):
+    assert not cron_env.path.parent.exists()
+
+
 @then(parsers.parse("크론 환경변수 파일의 권한은 {mode}이다"))
 def file_mode_is(cron_env, mode):
     assert cron_env.result.returncode == 0, cron_env.result.stderr
@@ -137,8 +192,9 @@ def shell_restores_variables(cron_env):
 @then("크론 환경변수 스크립트는 실패로 끝난다")
 def script_failed(cron_env):
     assert cron_env.result.returncode != 0
-    # 스크립트가 없어서 실패한 것과 구분하려고, 비어 있는 변수 이름을 알려 주는지까지 본다.
-    assert cron_env.empty in cron_env.result.stderr, cron_env.result.stderr
+    if cron_env.empty:
+        # 스크립트가 없어서 실패한 것과 구분하려고, 비어 있는 변수 이름을 알려 주는지까지 본다.
+        assert cron_env.empty in cron_env.result.stderr, cron_env.result.stderr
 
 
 @then("크론 환경변수 파일은 만들어지지 않았다")

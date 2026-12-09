@@ -19,7 +19,14 @@ OUT="${1:?사용법: write_cron_env.sh <출력 파일>}"
 # 들어간다. 그래서 같은 폴더에 600 임시 파일(mktemp는 항상 600으로 만든다)을 만들어 다 쓴 뒤
 # 제자리로 옮긴다. 옮기기(rename)는 한 번에 일어나서 읽는 쪽이 쓰다 만 파일을 볼 일도 없다.
 umask 077
-TMP_FILE=$(mktemp "${OUT}.XXXXXX")
+
+# 정상 종료나 오류 종료는 아래 trap이 임시 파일을 지우지만, SIGKILL이나 전원 차단으로 끝난
+# 이전 실행은 토큰이 든 임시 파일(600이라 노출은 아니다)을 남길 수 있다. 다음 시작 때 치운다.
+# 임시 파일 이름은 `<출력 파일>.tmp.` + 6글자로 정해 두었고, 정확히 이 모양인 것만 지운다
+# (`environment.backup` 같은 다른 용도의 파일이 6글자 접미사에 걸려 지워지지 않게).
+rm -f -- "${OUT}".tmp.??????
+
+TMP_FILE=$(mktemp "${OUT}.tmp.XXXXXX")
 trap 'rm -f -- "$TMP_FILE"' EXIT
 {
   echo "ACCESS_TOKEN=${ACCESS_TOKEN}"
