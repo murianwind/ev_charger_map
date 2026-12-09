@@ -39,6 +39,17 @@ def items_with_limit_detail(rules_case, limit_detail, count):
     rules_case.items += [{**gov_item("부산", start + i), "limitDetail": limit_detail} for i in range(count)]
 
 
+@given(
+    parsers.re(r'정부 API 항목이 이용제한 사유 "(?P<limit_detail>.*)", 이용시간 "(?P<use_time>.*)"인 충전소 (?P<count>\d+)곳이다')
+)
+def items_with_both_fields(rules_case, limit_detail, use_time, count):
+    # 이용제한 사유를 비워 두는 경우가 있어 빈 문자열도 받는 정규식을 쓴다.
+    start = len(rules_case.items)
+    rules_case.items += [
+        {**gov_item("부산", start + i), "limitDetail": limit_detail, "useTime": use_time} for i in range(int(count))
+    ]
+
+
 @when("충전소 목록을 만들면")
 def build_stations(rules_case, capsys):
     rules_case.stations = gov_charger_api.build_stations(rules_case.items)
@@ -74,6 +85,11 @@ def _text_line(rules_case, keyword):
 @then(parsers.parse('로그의 "{keyword}" 제외 문구에 "{text}" {count:d}곳이 적혀 있다'))
 def excluded_text_logged(rules_case, keyword, text, count):
     assert f"{text} {count}곳" in _text_line(rules_case, keyword)
+
+
+@then(parsers.parse('로그의 "{keyword}" 제외 문구에 "{text}"은 없다'))
+def excluded_text_not_logged(rules_case, keyword, text):
+    assert text not in _text_line(rules_case, keyword)
 
 
 @then(parsers.parse('로그의 "{keyword}" 제외 문구는 "{text}" {count:d}곳으로 시작한다'))

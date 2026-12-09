@@ -112,6 +112,8 @@ RULES = load_rules()
 # 키워드처럼 아무 위치에서나 찾으면 "07:00~20:00(일요일 미개방)"처럼 일부
 # 요일만 닫는 곳까지 빠지므로, 이용시간이 이 말로 시작할 때만 제외한다.
 NOT_OPENED_USE_TIME_PREFIX = "미개방"
+# 이 사유는 키워드 문자열이 아니라 "이용시간이 이 말로 시작한다"로 정해진다.
+_NOT_OPENED_REASON = f"text:{NOT_OPENED_USE_TIME_PREFIX}(이용시간)"
 
 # 가이드 문서 공식 zcode(시도 코드) 표. 전국을 매번 한 번에 스캔하면 하루 API
 # 호출 한도(1,000건)를 계속 위태롭게 넘나들게 되어, 요일별로 나눠 담당한다.
@@ -320,7 +322,7 @@ def exclusion_reason(item):
     if keyword_rule:
         return f"text:{keyword_rule.text}"
     if (item.get("useTime") or "").strip().startswith(NOT_OPENED_USE_TIME_PREFIX):
-        return f"text:{NOT_OPENED_USE_TIME_PREFIX}(이용시간)"
+        return _NOT_OPENED_REASON
 
     name_rule = RULES.restricted_name_match(stat_nm)
     if name_rule:
@@ -368,13 +370,21 @@ class FilterLog:
 
     @staticmethod
     def _matched_text(reason, item):
-        """키워드가 실제로 걸린 원문(이용제한 사유 또는 이용시간)."""
+        """제외를 결정한 원문(이용제한 사유 또는 이용시간).
+
+        판정은 두 필드를 합쳐 예외 문구를 지운 뒤 키워드를 찾는다. 여기서도 필드마다 예외 문구를
+        지우고 찾는다. 지우지 않으면 예외 문구 속 글자("전기차 전용"의 "전용")에 걸린 필드가
+        기록되어, 실제로 제외를 결정한 다른 필드의 문구가 로그에서 빠진다.
+        """
+        if reason == _NOT_OPENED_REASON:
+            return (item.get("useTime") or "").strip()
         keyword = reason.partition(":")[2]
         for source in ("limitDetail", "useTime"):
             text = (item.get(source) or "").strip()
-            if keyword in text:
+            if keyword in RULES.strip_benign(text):
                 return text
-        return (item.get("useTime") or item.get("limitDetail") or "").strip()
+        # 키워드가 두 필드에 걸쳐 있는 드문 경우("방문객" + "외 이용"): 합친 원문을 남긴다.
+        return _policy_text(item).strip()
 
     def add_rescued(self, phrase, item):
         self._add(self._rescued, phrase, item)
