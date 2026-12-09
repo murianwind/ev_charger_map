@@ -17,6 +17,7 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 
 from address_parser import coordinates_plausible, split_addr_and_location
+from filter_rules import load_rules
 from http_client import FetchError, QuotaExceededError, fetch_json
 from kakao_geocoder import verify_and_correct
 from operating_hours import parse_use_time
@@ -100,35 +101,17 @@ FORCE_INCLUDE_NAME_KEYWORDS = ("하나로마트", "이마트", "롯데마트", "
 SCHOOL_KIND_DETAILS = {"J001", "J002", "J003"}
 FORCE_INCLUDE_SCHOOL_KEYWORDS = ("대학교",)
 
-# limitDetail 또는 useTime에 이 문구가 있으면 limitYn=N/kindDetail 분류와 무관하게 제외
-# (아파트 등이 kindDetail로 정확히 분류 안 돼 있는 경우가 있어 텍스트로 한 번 더 거른다).
-# - "불가"/"금지": "사용불가"/"이용불가"/"출입금지" 등을 폭넓게 잡는다(오탐 위험 낮음).
-# - "거주자"/"입주민"/"외부인": 가이드 공식 예시("거주자외")와 실제 관측 문구
-#   ("외부인 사용불가", "입주민만 사용가능 거주자 외출입제한")를 커버한다.
-# - "제한될 수": "시설 상황에 따라 이용이 제한될 수 있음"처럼 조건부/불확실한
-#   제한 문구를 커버한다 (실제로 이용 불가했던 사례에서 발견).
-# - "내방객": "내방객 전용"처럼 특정 시설 방문객만 쓸 수 있는 경우를 커버한다.
-# - "제한됨": "출입이 제한됨"처럼 조건부가 아니라 확정적으로 제한된 경우를
-#   커버한다("제한될 수"와는 별개 — 조건부/확정 둘 다 잡는다).
-# - "보안구역": "제한" 표현 없이 "보안구역"이라고만 적힌 경우를 대비한다.
-# - "전용"/"직원"/"고객만"/"비공개"/"출입 제한": "임직원 전용", "호텔이용객전용",
-#   "업소고객전용", "비공개(관용차 전용)", "직원 및 업무용차량 출입 제한",
-#   "코스트코 고객만 가능"처럼 특정 대상만 쓸 수 있다는 문구를 커버한다
-#   (전부 limitYn=N으로 내려와 지도에 올라가 있던 실제 사례).
-NON_OPEN_KEYWORDS = ( "비개방", "불가", "금지", "외부인", "입주민", "거주자", "제한될 수", "제한됨", "내방객", "보안구역", "방문객 외", "출입제한", "출입 제한", "관계자 외", "전용", "직원", "고객만", "비공개")
+# limitDetail 또는 useTime에 특정 문구가 있으면 limitYn=N/kindDetail 분류와 무관하게
+# 제외한다(아파트 등이 kindDetail로 정확히 분류 안 돼 있는 경우가 있어 텍스트로 한 번
+# 더 거른다). 제외 키워드, 키워드에 걸리지만 공개를 뜻하는 예외 문구, 시설명으로
+# 거르는 키워드와 각각의 근거는 filter_rules.json에 있다 — 문구를 고칠 때는 그
+# 파일을 고치고, 제외 로그(build_stations가 남김)로 오탐을 확인한다.
+RULES = load_rules()
 
 # 이용시간이 통째로 "미개방"인 곳은 개방하지 않는 충전소다. "미개방"을 위
 # 키워드처럼 아무 위치에서나 찾으면 "07:00~20:00(일요일 미개방)"처럼 일부
 # 요일만 닫는 곳까지 빠지므로, 이용시간이 이 말로 시작할 때만 제외한다.
 NOT_OPENED_USE_TIME_PREFIX = "미개방"
-
-# 교도소/구치소 등은 kindDetail 47개 카테고리에 대응하는 항목이 아예 없어서
-# (가이드 문서 기준), kindDetail로는 못 걸러낸다. 이런 시설은 보통 시설명에
-# 직접 이름이 들어있으니, statNm(충전소명) 텍스트로 따로 거른다.
-# "경찰서"는 kindDetail(I004)로도 이미 걸러지지만, API가 분류를 잘못
-# 매기는 경우("파출소"처럼 경찰서 하위 기관이라 다르게 분류될 수 있음)에
-# 대한 보험 차원에서 이름으로도 한 번 더 잡는다.
-RESTRICTED_NAME_KEYWORDS = ("세무서", "교도소", "구치소", "소년원", "보호관찰소", "경찰서", "파출소", "장례", "119", "병무청", "소방서")
 
 # 가이드 문서 공식 zcode(시도 코드) 표. 전국을 매번 한 번에 스캔하면 하루 API
 # 호출 한도(1,000건)를 계속 위태롭게 넘나들게 되어, 요일별로 나눠 담당한다.
@@ -308,9 +291,20 @@ def _fetch_all_pages(operation, service_key, extra_params=None, num_of_rows=MAX_
     return items
 
 
-def passes_filter(item):
+# 제외 이유 중 "텍스트 규칙(키워드/시설명) 때문에 빠진 것"만 로그로 요약한다.
+# 나머지(이용제한 Y, 충전기 타입 등)는 수가 너무 많고 오탐 점검 대상도 아니다.
+_TEXT_REASON_PREFIXES = ("text:", "name:")
+
+
+def _policy_text(item):
+    """이용 제한 여부를 읽어낼 텍스트(이용제한 사유 + 이용시간)."""
+    return f"{item.get('limitDetail') or ''} {item.get('useTime') or ''}"
+
+
+def exclusion_reason(item):
+    """item을 지도에 올리지 않을 이유를 짧은 코드로 돌려준다. 올려도 되면 None."""
     if item.get("delYn") == "Y":
-        return False
+        return "delYn"
 
     stat_nm = item.get("statNm") or ""
     kind_detail = item.get("kindDetail")
@@ -320,22 +314,75 @@ def passes_filter(item):
         force_include = any(keyword in stat_nm for keyword in FORCE_INCLUDE_SCHOOL_KEYWORDS)
 
     if not force_include and kind_detail in EXCLUDED_KIND_DETAILS:
-        return False
+        return f"kindDetail:{kind_detail}"
 
-    text_fields = f"{item.get('limitDetail') or ''} {item.get('useTime') or ''}"
-    if any(keyword in text_fields for keyword in NON_OPEN_KEYWORDS):
-        return False
+    keyword_rule = RULES.non_open_match(_policy_text(item))
+    if keyword_rule:
+        return f"text:{keyword_rule.text}"
     if (item.get("useTime") or "").strip().startswith(NOT_OPENED_USE_TIME_PREFIX):
-        return False
+        return f"text:{NOT_OPENED_USE_TIME_PREFIX}(이용시간)"
 
-    if any(keyword in stat_nm for keyword in RESTRICTED_NAME_KEYWORDS):
-        return False
+    name_rule = RULES.restricted_name_match(stat_nm)
+    if name_rule:
+        return f"name:{name_rule.text}"
 
     if item.get("limitYn") != "N":
-        return False
+        return "limitYn"
     if item.get("chgerType") not in ALLOWED_CHGER_TYPES:
-        return False
-    return True
+        return "chgerType"
+    return None
+
+
+def passes_filter(item):
+    return exclusion_reason(item) is None
+
+
+class FilterLog:
+    """필터 규칙의 오판(오탐)을 점검할 때 보고 싶은 두 가지를 모아 요약한다.
+
+    - 텍스트 규칙(키워드/시설명) 때문에 제외된 충전소: 공개 충전소가 빠지는 쪽
+    - 예외 문구 덕에 제외를 면한 충전소: 제한된 곳이 공개로 보이는 반대쪽
+
+    충전소 하나에 커넥터 item이 여러 개 있으므로 statId 기준으로 센다.
+    """
+
+    SAMPLES = 3
+
+    def __init__(self):
+        self._excluded = {}  # reason -> {statId: statNm}
+        self._rescued = {}  # 예외 문구 -> {statId: statNm}
+
+    @staticmethod
+    def _add(groups, key, item):
+        groups.setdefault(key, {})[item.get("statId")] = item.get("statNm") or ""
+
+    def add_excluded(self, reason, item):
+        if reason.startswith(_TEXT_REASON_PREFIXES):
+            self._add(self._excluded, reason, item)
+
+    def add_rescued(self, phrase, item):
+        self._add(self._rescued, phrase, item)
+
+    @staticmethod
+    def _excluded_label(reason):
+        kind, _, label = reason.partition(":")
+        return f"시설명 {label}" if kind == "name" else label
+
+    def _format(self, title, groups, label):
+        if not groups:
+            return None
+        parts = []
+        for key, stations in sorted(groups.items(), key=lambda entry: -len(entry[1])):
+            examples = ", ".join(list(stations.values())[: self.SAMPLES])
+            parts.append(f"{label(key)} {len(stations)}곳(예: {examples})")
+        return f"{title}: " + " / ".join(parts)
+
+    def summaries(self):
+        lines = [
+            self._format("텍스트 규칙으로 제외한 충전소", self._excluded, self._excluded_label),
+            self._format("예외 문구로 제외를 면한 충전소", self._rescued, str),
+        ]
+        return [line for line in lines if line]
 
 
 def to_float(value):
@@ -356,9 +403,15 @@ def build_stations(items):
     skipped_coord_mismatch = 0
     corrected_by_kakao = 0
 
+    filter_log = FilterLog()
+
     for item in items:
-        if not passes_filter(item):
+        reason = exclusion_reason(item)
+        if reason:
+            filter_log.add_excluded(reason, item)
             continue
+        for rescued_by in RULES.rescued_phrases(_policy_text(item)):
+            filter_log.add_rescued(rescued_by.text, item)
 
         stat_id = item.get("statId")
         if stat_id in skipped_stat_ids:
@@ -443,6 +496,8 @@ def build_stations(items):
             }
         )
 
+    for line in filter_log.summaries():
+        print(line)
     if skipped_bad_coord:
         print(f"좌표 누락/오류로 제외: {skipped_bad_coord}건")
     if skipped_coord_mismatch:

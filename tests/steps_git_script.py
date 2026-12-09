@@ -1,0 +1,88 @@
+"""scripts/commit_and_push.sh 시나리오의 스텝. 실제 git으로 임시 저장소를 만들어 실행한다."""
+import subprocess
+
+import pytest
+from pytest_bdd import given, parsers, then, when
+
+from support import GitSandbox
+
+
+@pytest.fixture
+def sandbox(tmp_path):
+    root = tmp_path / "git"
+    root.mkdir()
+    return GitSandbox(root)
+
+
+@given("원격 저장소에 data.txt와 other.txt가 있고 러너 작업 폴더가 그 복제본이다")
+def sandbox_ready(sandbox):
+    assert sandbox.remote_commit_count() == 1
+
+
+@given("GitHub Actions 안에서 실행 중이다")
+def inside_actions(sandbox):
+    sandbox.in_actions = True
+
+
+@given("GitHub Actions 밖에서 실행 중이다")
+def outside_actions(sandbox):
+    sandbox.in_actions = False
+
+
+@given(parsers.parse('다른 사람이 {name}를 "{content}"로 고쳐 먼저 push했다'))
+def rival_pushes(sandbox, name, content):
+    sandbox.rival_pushes(name, content)
+
+
+@given(parsers.parse('러너가 {name}를 "{content}"로 고쳤다'))
+def runner_edits(sandbox, name, content):
+    sandbox.runner_edits(name, content)
+
+
+@when(parsers.re(r'다시 실행 명령 "(?P<command>.*)"(?:으로|로) 커밋·푸시 스크립트를 실행하면'))
+def run_commit_and_push(sandbox, command):
+    sandbox.result = sandbox.run_script(command, "data.txt")
+
+
+@then(parsers.re(r"스크립트는 종료 코드 (?P<code>\d+)(?:으로|로) 끝난다"))
+def exit_code_is(sandbox, code):
+    result = sandbox.result
+    assert result.returncode == int(code), result.stdout + result.stderr
+
+
+@then(parsers.parse("원격 저장소의 커밋은 {count:d}개다"))
+def remote_commit_count(sandbox, count):
+    assert sandbox.remote_commit_count() == count
+
+
+@then(parsers.re(r'원격 (?P<name>\S+)는 "(?P<content>[^"]*)"(?:이)?다'))
+def remote_file_is(sandbox, name, content):
+    assert sandbox.remote_file(name) == content + "\n"
+
+
+@then(parsers.re(r'원격 (?P<name>\S+)는 "(?P<first>[^"]*)"과 "(?P<second>[^"]*)" 두 줄이다'))
+def remote_file_has_two_lines(sandbox, name, first, second):
+    assert sandbox.remote_file(name) == f"{first}\n{second}\n"
+
+
+@then("다시 실행 명령은 실행되었다")
+def rerun_command_ran(sandbox):
+    assert (sandbox.runner / "rerun-marker").exists()
+
+
+@then("다시 실행 명령은 실행되지 않았다")
+def rerun_command_did_not_run(sandbox):
+    assert not (sandbox.runner / "rerun-marker").exists()
+
+
+@then(parsers.parse('러너 작업 폴더의 data.txt는 커밋하지 않은 "{content}" 그대로다'))
+def runner_tree_untouched(sandbox, content):
+    assert (sandbox.runner / "data.txt").read_text(encoding="utf-8") == content + "\n"
+    status = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=sandbox.runner, capture_output=True, text=True, check=True
+    ).stdout
+    assert "data.txt" in status
+    commits = subprocess.run(
+        ["git", "rev-list", "--count", "HEAD"], cwd=sandbox.runner, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert commits == "1"

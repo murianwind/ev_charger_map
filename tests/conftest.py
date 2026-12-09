@@ -4,9 +4,6 @@
 바꿔 끼우고, geojson/스냅샷/쿨다운 파일은 테스트마다 임시 폴더에 둔다.
 """
 import json
-import os
-import shutil
-import subprocess
 import sys
 import urllib.parse
 from pathlib import Path
@@ -15,6 +12,20 @@ import pytest
 from pytest_bdd import given, parsers, then, when
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+
+# 스텝 정의를 영역별 모듈로 나눠 두었다(이 파일이 커지는 것을 막기 위함).
+# 모듈 이름은 tests/ 폴더가 sys.path에 있어야 찾을 수 있다.
+pytest_plugins = [
+    "steps_common",
+    "steps_http_client",
+    "steps_shell",
+    "steps_git_script",
+    "steps_quota_cooldown",
+    "steps_geojson_store",
+    "steps_filter_rules",
+    "steps_frontend",
+    "steps_repo_policy",
+]
 
 import address_parser  # noqa: E402
 import fetch_chargers  # noqa: E402
@@ -28,45 +39,7 @@ import operating_hours  # noqa: E402
 import quota_cooldown  # noqa: E402
 import tesla_snapshot  # noqa: E402
 import tesla_source  # noqa: E402
-
-# 지역명 -> (zcode, 주소 앞부분, 위도, 경도). 좌표는 address_parser의 대략적인
-# 시도 사각형 검증을 통과하는 값이어야 한다.
-REGIONS = {
-    "부산": ("26", "부산광역시 사상구 테스트로", 35.10, 129.00),
-    "대전": ("30", "대전광역시 유성구 테스트로", 36.35, 127.40),
-    "인천": ("28", "인천광역시 남동구 테스트로", 37.45, 126.70),
-}
-NAME_BY_ZCODE = {zcode: name for name, (zcode, *_rest) in REGIONS.items()}
-
-
-def gov_item(region, index):
-    zcode, addr, lat, lng = REGIONS[region]
-    return {
-        "statId": f"NEW-{zcode}-{index}",
-        "statNm": f"{region} 새 충전소 {index}",
-        "chgerId": "01",
-        "chgerType": "02",
-        "addr": f"{addr} {index}",
-        "lat": str(lat),
-        "lng": str(lng),
-        "limitYn": "N",
-        "delYn": "N",
-        "kindDetail": "B001",
-        "stat": "2",
-        "zcode": zcode,
-    }
-
-
-GATEWAY_ERROR = {
-    "OpenAPI_ServiceResponse": {
-        "cmmMsgHeader": {"errMsg": "SERVICE ERROR", "returnAuthMsg": "HTTP_ERROR", "returnReasonCode": "04"}
-    }
-}
-
-
-def page(items, total):
-    return {"resultCode": "00", "totalCount": total, "items": {"item": items}}
-
+from support import GATEWAY_ERROR, REGIONS, gov_item, page  # noqa: E402
 
 class FakeGovApi:
     """gov_charger_api.fetch_json 자리에 끼우는 가짜. 지역(zcode)별로
@@ -260,6 +233,19 @@ def gov_empty_once(world, region, count):
     world.gov_api.region_plans[REGIONS[region][0]] = lambda page_no, call: (
         page([], 0) if call == 1 else page(items if page_no == 1 else [], count)
     )
+
+
+@given(parsers.parse("정부 API가 {region}은 이용 제한이 있는 충전소만 {count:d}개 응답한다"))
+def gov_only_restricted(world, region, count):
+    items = [{**gov_item(region, i), "limitYn": "Y"} for i in range(count)]
+    world.gov_api.region_plans[REGIONS[region][0]] = lambda page_no, _call: page(
+        items if page_no == 1 else [], count
+    )
+
+
+@given("정부 API 일일 호출 한도 쿨다운이 걸려 있다")
+def gov_cooldown_active(world):
+    quota_cooldown.start_cooldown()
 
 
 @given("정부 API가 일일 호출 한도 초과를 응답한다")
@@ -549,66 +535,3 @@ def no_status_record(world):
 @then(parsers.parse("지도의 마지막 상태 갱신은 {count:d}건 반영이다"))
 def status_record(world, count):
     assert _load_map()["meta"]["lastStatusUpdate"]["updated"] == count
-
-
-# ---------- 홈 스케줄러의 재시도 요청 스크립트 ----------
-
-RETRY_SCRIPT = Path(__file__).parent.parent / "combined-stack" / "retry_failed_update.sh"
-
-
-def _write_executable(path, content):
-    path.write_text(content, encoding="utf-8")
-    path.chmod(0o755)
-
-
-@pytest.fixture
-def scheduler(tmp_path):
-    """스크립트를 임시 폴더로 복사하고, curl과 trigger_workflow.sh를 가짜로 바꾼다.
-    가짜 curl은 response.json을 그대로 출력하고(없으면 연결 실패처럼 종료 코드 7),
-    가짜 trigger_workflow.sh는 받은 인자를 dispatched.txt에 적는다."""
-    scripts_dir = tmp_path / "repo_scripts"
-    bin_dir = tmp_path / "bin"
-    scripts_dir.mkdir()
-    bin_dir.mkdir()
-    shutil.copy(RETRY_SCRIPT, scripts_dir / RETRY_SCRIPT.name)
-    _write_executable(
-        scripts_dir / "trigger_workflow.sh",
-        f'#!/bin/bash\necho "$@" >> "{tmp_path}/dispatched.txt"\n',
-    )
-    _write_executable(
-        bin_dir / "curl",
-        f'#!/bin/bash\n[ -f "{tmp_path}/response.json" ] || exit 7\ncat "{tmp_path}/response.json"\n',
-    )
-    return tmp_path
-
-
-@given(parsers.parse('최근 지역 갱신 실행 결과가 최신순으로 "{conclusions}"이다'))
-def recent_run_conclusions(scheduler, conclusions):
-    runs = [{"conclusion": c.strip()} for c in conclusions.split(",")]
-    (scheduler / "response.json").write_text(json.dumps({"workflow_runs": runs}), encoding="utf-8")
-
-
-@given("GitHub API가 응답하지 않는다")
-def github_api_down(scheduler):
-    assert not (scheduler / "response.json").exists()
-
-
-@when("재시도 스케줄이 돌면")
-def run_retry_schedule(scheduler):
-    env = {
-        "PATH": f"{scheduler / 'bin'}:{os.environ['PATH']}",
-        "ACCESS_TOKEN": "test-token",
-        "REPO_URL": "https://github.com/example/repo",
-    }
-    subprocess.run(
-        ["bash", str(scheduler / "repo_scripts" / RETRY_SCRIPT.name)], env=env, check=True, capture_output=True
-    )
-
-
-@then(parsers.parse("재시도 요청은 {expected}"))
-def retry_dispatch_result(scheduler, expected):
-    dispatched = scheduler / "dispatched.txt"
-    if expected == "보내진다":
-        assert dispatched.read_text(encoding="utf-8").strip() == 'update-chargers.yml {"retry_pending":"true"}'
-    else:
-        assert not dispatched.exists()

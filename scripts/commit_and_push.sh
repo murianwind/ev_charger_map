@@ -12,7 +12,16 @@
 #
 # 종료 코드: push까지 끝났으면(또는 변경이 없으면) 0. 다시 돌린 명령이
 # 실패했으면 결과는 push하되 그 명령의 종료 코드를 그대로 돌려준다.
+# GitHub Actions 밖에서 실행하면 아무것도 건드리지 않고 2로 끝난다.
 set -uo pipefail
+
+# rebase가 충돌하면 `git reset --hard origin/main`으로 작업 트리를 통째로 되돌린다.
+# 러너의 일회용 작업 폴더에서는 문제가 없지만 로컬 작업 폴더에서 실수로 돌리면 커밋하지
+# 않은 변경과 로컬 커밋이 사라지므로, Actions가 아니면 시작하기 전에 거부한다.
+if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
+  echo "오류: 이 스크립트는 GitHub Actions 안에서만 실행합니다(충돌 시 git reset --hard로 작업 트리를 초기화함)." >&2
+  exit 2
+fi
 
 MESSAGE="$1"
 RERUN_COMMAND="$2"
