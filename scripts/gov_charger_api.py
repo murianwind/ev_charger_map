@@ -347,10 +347,13 @@ class FilterLog:
     """
 
     SAMPLES = 3
+    TEXT_SAMPLES = 5  # 사유마다 보여줄 서로 다른 문구 수
+    TEXT_MAX_LEN = 40  # 문구 한 개를 로그에 남길 최대 길이
 
     def __init__(self):
         self._excluded = {}  # reason -> {statId: statNm}
         self._rescued = {}  # 예외 문구 -> {statId: statNm}
+        self._texts = {}  # reason -> {걸린 원문: {statId, ...}}
 
     @staticmethod
     def _add(groups, key, item):
@@ -359,6 +362,19 @@ class FilterLog:
     def add_excluded(self, reason, item):
         if reason.startswith(_TEXT_REASON_PREFIXES):
             self._add(self._excluded, reason, item)
+        if reason.startswith("text:"):
+            text = self._matched_text(reason, item)
+            self._texts.setdefault(reason, {}).setdefault(text, set()).add(item.get("statId"))
+
+    @staticmethod
+    def _matched_text(reason, item):
+        """키워드가 실제로 걸린 원문(이용제한 사유 또는 이용시간)."""
+        keyword = reason.partition(":")[2]
+        for source in ("limitDetail", "useTime"):
+            text = (item.get(source) or "").strip()
+            if keyword in text:
+                return text
+        return (item.get("useTime") or item.get("limitDetail") or "").strip()
 
     def add_rescued(self, phrase, item):
         self._add(self._rescued, phrase, item)
@@ -377,9 +393,27 @@ class FilterLog:
             parts.append(f"{label(key)} {len(stations)}곳(예: {examples})")
         return f"{title}: " + " / ".join(parts)
 
+    def _shorten(self, text):
+        return text if len(text) <= self.TEXT_MAX_LEN else text[: self.TEXT_MAX_LEN - 1] + "…"
+
+    def _text_lines(self):
+        """키워드마다 실제로 걸린 문구를 많은 순으로 보여준다.
+
+        키워드가 넓으면("불가" 등) 그 안에 공개 충전소를 뜻하는 문구가 섞여 있는지는 문구를
+        봐야 알 수 있다. 예외 문구를 정할 근거로 쓴다.
+        """
+        lines = []
+        for reason, texts in sorted(self._texts.items(), key=lambda entry: -len(self._excluded[entry[0]])):
+            ranked = sorted(texts.items(), key=lambda entry: -len(entry[1]))
+            shown = " / ".join(f"{self._shorten(text)} {len(ids)}곳" for text, ids in ranked[: self.TEXT_SAMPLES])
+            rest = len(ranked) - self.TEXT_SAMPLES
+            lines.append(f"제외 문구[{reason.partition(':')[2]}]: {shown}" + (f" / 외 {rest}종" if rest > 0 else ""))
+        return lines
+
     def summaries(self):
         lines = [
             self._format("텍스트 규칙으로 제외한 충전소", self._excluded, self._excluded_label),
+            *self._text_lines(),
             self._format("예외 문구로 제외를 면한 충전소", self._rescued, str),
         ]
         return [line for line in lines if line]
