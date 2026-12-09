@@ -99,22 +99,27 @@ def write_env_file_with_failing_move(cron_env, tmp_path):
     cron_env.result = run_shell(SCRIPT, str(cron_env.path), env={**cron_env.env, "BASH_ENV": str(hook)})
 
 
-@given("이전 실행이 남긴 임시 파일과 이름이 비슷한 다른 파일이 출력 폴더에 있다")
+STALE_TEMP_NAMES = ("environment.tmp.ABCDEF", "environment.tmp.uvwx12")  # 스크립트의 임시 파일 이름(.tmp. + 6글자)
+
+
+@given("이전 실행이 남긴 임시 파일 두 개와 이름이 비슷한 다른 파일이 출력 폴더에 있다")
 def stale_temp_and_lookalikes(cron_env):
     folder = cron_env.path.parent
     folder.mkdir(parents=True, exist_ok=True)
-    stale = folder / "environment.tmp.ABCDEF"  # 스크립트의 임시 파일 이름(.tmp. + 6글자)
-    stale.write_text(f"ACCESS_TOKEN={OLD_TOKEN}\n", encoding="utf-8")
-    stale.chmod(0o600)
+    for name in STALE_TEMP_NAMES:
+        stale = folder / name
+        stale.write_text(f"ACCESS_TOKEN={OLD_TOKEN}\n", encoding="utf-8")
+        stale.chmod(0o600)
     # 접미사가 6글자(backup)여도 .tmp. 모양이 아니면 지우면 안 된다.
     (folder / "environment.backup").write_text("다른 용도의 파일\n", encoding="utf-8")
     (folder / "environment.d").mkdir()
 
 
-@then("이전 실행이 남긴 임시 파일은 지워졌다")
+@then("이전 실행이 남긴 임시 파일은 모두 지워졌다")
 def stale_temp_removed(cron_env):
     assert cron_env.result.returncode == 0, cron_env.result.stderr
-    assert not (cron_env.path.parent / "environment.tmp.ABCDEF").exists()
+    for name in STALE_TEMP_NAMES:
+        assert not (cron_env.path.parent / name).exists(), name
 
 
 @then("이름이 비슷한 다른 파일은 그대로 남아 있다")
