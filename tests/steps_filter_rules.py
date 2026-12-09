@@ -32,6 +32,11 @@ def items_with_benign_phrase(rules_case):
     rules_case.items = items
 
 
+@given(parsers.parse('정부 API 항목이 "{limit_detail}" 문구 충전소 {count:d}곳이다'))
+def items_with_limit_detail(rules_case, limit_detail, count):
+    rules_case.items = [{**gov_item("부산", i), "limitDetail": limit_detail} for i in range(count)]
+
+
 @when("충전소 목록을 만들면")
 def build_stations(rules_case, capsys):
     rules_case.stations = gov_charger_api.build_stations(rules_case.items)
@@ -55,7 +60,8 @@ def exclusion_samples_logged(rules_case):
 
 @then(parsers.parse('로그에 "{phrase}" 예외 문구로 제외를 면한 충전소 {count:d}곳이 적혀 있다'))
 def rescue_logged(rules_case, phrase, count):
-    assert f"예외 문구로 제외를 면한 충전소: {phrase} {count}곳" in rules_case.out
+    line = next(l for l in rules_case.out.splitlines() if l.startswith("예외 문구로 제외를 면한 충전소:"))
+    assert f"{phrase} {count}곳(예: " in line, line
 
 
 @then("제외를 면한 충전소의 이름이 예시로 로그에 적혀 있다")

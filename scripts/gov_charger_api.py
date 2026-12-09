@@ -410,8 +410,7 @@ def build_stations(items):
         if reason:
             filter_log.add_excluded(reason, item)
             continue
-        rescued_by = RULES.rescued_phrase(_policy_text(item))
-        if rescued_by:
+        for rescued_by in RULES.rescued_phrases(_policy_text(item)):
             filter_log.add_rescued(rescued_by.text, item)
 
         stat_id = item.get("statId")
