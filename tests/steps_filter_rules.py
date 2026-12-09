@@ -1,0 +1,84 @@
+"""충전소 제외 규칙(filter_rules.json)과 제외 로그 시나리오의 스텝."""
+import json
+import types
+
+import pytest
+from pytest_bdd import given, parsers, then, when
+
+import filter_rules
+import gov_charger_api
+from support import gov_item
+
+
+@pytest.fixture
+def rules_case(monkeypatch):
+    monkeypatch.delenv("KAKAO_REST_API_KEY", raising=False)
+    return types.SimpleNamespace(items=[], stations=None, out="", rules=None)
+
+
+@given("정부 API 항목이 임직원 전용 충전소 2곳, 불가 문구 충전소 1곳, 정상 충전소 1곳이다")
+def items_with_text_exclusions(rules_case):
+    items = [gov_item("부산", i) for i in range(4)]
+    items[0]["limitDetail"] = items[1]["limitDetail"] = "임직원 전용"
+    items[2]["limitDetail"] = "일반차량 이용불가"
+    rules_case.items = items
+
+
+@when("충전소 목록을 만들면")
+def build_stations(rules_case, capsys):
+    rules_case.stations = gov_charger_api.build_stations(rules_case.items)
+    rules_case.out = capsys.readouterr().out
+
+
+@then(parsers.parse("충전소 목록은 {count:d}곳이다"))
+def station_count(rules_case, count):
+    assert len(rules_case.stations) == count
+
+
+@then(parsers.parse('로그에 "{keyword}" 사유로 제외된 충전소 {count:d}곳이 적혀 있다'))
+def exclusion_logged(rules_case, keyword, count):
+    assert f"{keyword} {count}곳" in rules_case.out
+
+
+@then("제외된 충전소의 이름이 예시로 로그에 적혀 있다")
+def exclusion_samples_logged(rules_case):
+    assert "예: 부산 새 충전소 0, 부산 새 충전소 1" in rules_case.out
+
+
+@then("정상 충전소는 제외 로그에 없다")
+def normal_station_not_logged(rules_case):
+    assert "부산 새 충전소 3" not in rules_case.out
+
+
+@when("제외 규칙 파일을 읽으면")
+def read_rules_file(rules_case):
+    rules_case.rules = json.loads(filter_rules.RULES_PATH.read_text(encoding="utf-8"))
+
+
+def _entries(rules_case):
+    for section in ("non_open_keywords", "benign_phrases", "restricted_name_keywords"):
+        for entry in rules_case.rules[section]:
+            yield section, entry
+
+
+@then("모든 키워드와 예외 문구에 설명이 있다")
+def every_entry_has_reason(rules_case):
+    entries = list(_entries(rules_case))
+    assert entries
+    for section, entry in entries:
+        assert (entry.get("keyword") or entry.get("phrase")), (section, entry)
+        assert entry.get("reason", "").strip(), (section, entry)
+
+
+@then("키워드에 중복이 없다")
+def no_duplicate_keywords(rules_case):
+    for section in ("non_open_keywords", "restricted_name_keywords"):
+        words = [entry["keyword"] for entry in rules_case.rules[section]]
+        assert len(words) == len(set(words)), section
+
+
+@then("예외 문구는 모두 어떤 키워드를 포함한다")
+def benign_phrases_contain_a_keyword(rules_case):
+    keywords = [entry["keyword"] for entry in rules_case.rules["non_open_keywords"]]
+    for entry in rules_case.rules["benign_phrases"]:
+        assert any(keyword in entry["phrase"] for keyword in keywords), entry

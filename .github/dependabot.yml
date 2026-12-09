@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # 홈 서버 러너 컨테이너의 베이스 이미지(combined-stack/Dockerfile)를 태그+digest로
+  # 고정해 두었으므로, 새 버전이 나오면 Dependabot이 PR로 올려 준다. 머지한 뒤에는
+  # Portainer에서 스택을 다시 빌드·배포해야 반영된다.
+  - package-ecosystem: "docker"
+    directory: "/combined-stack"
+    schedule:
+      interval: "weekly"

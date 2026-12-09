@@ -507,12 +507,22 @@ function stationColor(chargers) {
   return STATUS_COLOR.DEFAULT;
 }
 
+// API 원본 문자열을 HTML에 넣기 전에 이스케이프한다. 태그 본문뿐 아니라 속성값
+// (data-*, title 등)에 넣어도 안전하도록 따옴표까지 바꾼다. 값이 비었을 때 "-"를
+// 보여주는 일은 textOrDash가 맡는다(이스케이프와 표시 규칙을 한 함수에 섞지 않는다).
 function escapeHtml(str) {
-  if (str === undefined || str === null || str === "") return "-";
   return String(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// 화면에 보여줄 텍스트: 값이 없으면 "-", 있으면 이스케이프해서 돌려준다.
+function textOrDash(value) {
+  if (value === undefined || value === null || value === "") return "-";
+  return escapeHtml(value);
 }
 
 function floorLabel(props) {
@@ -527,7 +537,7 @@ function buildPopup(props) {
   // 그대로라 "지하1층" 같은 짧은 정보뿐 아니라 "청주시 평생학습관"처럼
   // 시설명 전체가 들어있는 경우도 많다. 그래서 addrDetail을 주소 줄에
   // 붙이지 않고, location(우리가 추출한 시설명)과 같은 줄로 보낸다.
-  const addrLine = escapeHtml(props.addr);
+  const addrLine = textOrDash(props.addr);
 
   // addrDetail과 location이 API 원본 그대로 완전히 같은 문자열인 경우가
   // 많다(둘 다 그냥 "주차장"인 식). 그대로 이어붙이면 "주차장 주차장"처럼
@@ -537,7 +547,7 @@ function buildPopup(props) {
     .filter(Boolean);
   const uniqueLocationParts = [...new Set(locationParts)];
   const locationText = uniqueLocationParts.join(" ");
-  const locationLine = locationText ? `<div class="location">${escapeHtml(locationText)}</div>` : "";
+  const locationLine = locationText ? `<div class="location">${textOrDash(locationText)}</div>` : "";
 
   const teslaBadge = props.isTesla
     ? `<div class="tesla-badge">⚡ 테슬라 슈퍼차저</div>`
@@ -552,12 +562,12 @@ function buildPopup(props) {
       <div class="popup" style="position:relative;">
         ${closeBtn}
         ${teslaBadge}
-        <h3>${escapeHtml(props.statNm)}</h3>
+        <h3>${textOrDash(props.statNm)}</h3>
         <div class="addr">${addrLine}</div>
         ${locationLine}
-        <div class="field"><span class="k">이용시간</span><span class="v">${escapeHtml(props.useTime)}</span></div>
+        <div class="field"><span class="k">이용시간</span><span class="v">${textOrDash(props.useTime)}</span></div>
         <div class="note">충전기 상태 정보 미제공</div>
-        <div class="field"><span class="k">${escapeHtml(props.teslaSummary)}</span></div>
+        <div class="field"><span class="k">${textOrDash(props.teslaSummary)}</span></div>
       </div>`;
   }
 
@@ -566,8 +576,8 @@ function buildPopup(props) {
       const color = STATUS_COLOR[c.stat] || STATUS_COLOR.DEFAULT;
       return `
         <div class="charger-row">
-          <span>${escapeHtml(c.chgerTypeName)}${c.output ? ` (${escapeHtml(c.output)}kW)` : ""}</span>
-          <span class="badge" style="background:${color}">${escapeHtml(c.statName)}</span>
+          <span>${textOrDash(c.chgerTypeName)}${c.output ? ` (${textOrDash(c.output)}kW)` : ""}</span>
+          <span class="badge" style="background:${color}">${textOrDash(c.statName)}</span>
         </div>`;
     })
     .join("");
@@ -575,7 +585,7 @@ function buildPopup(props) {
   // limitYn=N으로 필터링된 항목이라도 limitDetail에 값이 남아있는 경우,
   // 추후 필터 조건 보강을 위해 그대로 노출한다.
   const limitNote = props.limitDetail
-    ? `<div class="note">이용제한 사유(참고): ${escapeHtml(props.limitDetail)}</div>`
+    ? `<div class="note">이용제한 사유(참고): ${textOrDash(props.limitDetail)}</div>`
     : "";
 
   const limitLabel =
@@ -586,11 +596,11 @@ function buildPopup(props) {
   return `
     <div class="popup" style="position:relative;">
       ${closeBtn}
-      <h3>${escapeHtml(props.statNm)}</h3>
+      <h3>${textOrDash(props.statNm)}</h3>
       <div class="addr">${addrLine}</div>
       ${locationLine}
-      <div class="field"><span class="k">이용시간</span><span class="v">${escapeHtml(props.useTime)}</span></div>
-      <div class="field"><span class="k">운영기관</span><span class="v">${escapeHtml(props.busiNm)}</span></div>
+      <div class="field"><span class="k">이용시간</span><span class="v">${textOrDash(props.useTime)}</span></div>
+      <div class="field"><span class="k">운영기관</span><span class="v">${textOrDash(props.busiNm)}</span></div>
       <div class="field"><span class="k">이용자 제한</span><span class="v">${limitLabel}</span></div>
       <div class="field"><span class="k">주차료</span><span class="v">${parkingLabel}</span></div>
       <div class="field"><span class="k">지상/지하</span><span class="v">${floorLabel(props)}</span></div>
@@ -882,9 +892,9 @@ function renderSearchResults(placeEntry, stationMatches) {
     html += `<div class="search-result-section-title">위치</div>`;
     html +=
       `<div class="search-result-item" data-kind="place" data-region-level="${regionLevel}" ` +
-      `data-lat="${p.y}" data-lng="${p.x}">` +
-      `<div class="name">📍 ${escapeHtml(label)}</div>` +
-      `<div class="addr">${escapeHtml(p.address_name || "")} — ${moveLabel}</div></div>`;
+      `data-lat="${escapeHtml(p.y)}" data-lng="${escapeHtml(p.x)}">` +
+      `<div class="name">📍 ${textOrDash(label)}</div>` +
+      `<div class="addr">${textOrDash(p.address_name || "")} — ${moveLabel}</div></div>`;
   }
 
   if (stationMatches.length > 0) {
@@ -892,8 +902,8 @@ function renderSearchResults(placeEntry, stationMatches) {
     stationMatches.forEach((f, idx) => {
       html +=
         `<div class="search-result-item" data-kind="station" data-idx="${idx}">` +
-        `<div class="name">${escapeHtml(f.properties.statNm)}</div>` +
-        `<div class="addr">${escapeHtml(f.properties.addr)}</div></div>`;
+        `<div class="name">${textOrDash(f.properties.statNm)}</div>` +
+        `<div class="addr">${textOrDash(f.properties.addr)}</div></div>`;
     });
   }
 

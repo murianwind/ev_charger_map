@@ -38,6 +38,25 @@ class FetchError(RuntimeError):
     """반복 재시도 후에도 실패했을 때 발생하는, 민감정보가 제거된 에러."""
 
 
+def _quote_curl_config(value):
+    """curl 설정 파일의 큰따옴표 문자열 안에 넣을 수 있게 이스케이프한다."""
+    if "\n" in value or "\r" in value:
+        raise ValueError("curl 설정 값에 줄바꿈을 넣을 수 없습니다")
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _curl_config(url, headers):
+    """주소와 헤더를 curl 설정 형식(`url = "..."`, `header = "..."`)으로 만든다.
+
+    인증키가 든 주소와 인증 헤더를 명령행 인자로 넘기면 같은 호스트의 ps나
+    /proc/<pid>/cmdline에서 그대로 보인다. 설정으로 만들어 표준입력(`curl -K -`)
+    으로 넘기면 명령행에는 남지 않는다.
+    """
+    lines = [f'url = "{_quote_curl_config(url)}"']
+    lines += [f'header = "{_quote_curl_config(f"{name}: {value}")}"' for name, value in headers.items()]
+    return "\n".join(lines) + "\n"
+
+
 def fetch_json(url, quota_marker=None, extra_headers=None, timeout_sec=CURL_TIMEOUT_SEC, compressed=False):
     """curl로 url을 요청해 JSON으로 파싱한 결과를 반환한다.
 
@@ -53,15 +72,14 @@ def fetch_json(url, quota_marker=None, extra_headers=None, timeout_sec=CURL_TIME
     큰 응답의 전송량을 줄인다.
     """
     last_err = "알 수 없는 오류"
-    header_args = []
-    for name, value in (extra_headers or {}).items():
-        header_args += ["-H", f"{name}: {value}"]
+    curl_config = _curl_config(url, extra_headers or {})
     option_args = ["--compressed"] if compressed else []
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
             result = subprocess.run(
-                ["curl", "-s", "-A", USER_AGENT, "--max-time", str(timeout_sec), *option_args, *header_args, url],
+                ["curl", "-s", "-A", USER_AGENT, "--max-time", str(timeout_sec), *option_args, "-K", "-"],
+                input=curl_config.encode("utf-8"),
                 capture_output=True,
                 timeout=timeout_sec + 5,
                 check=True,
@@ -79,8 +97,8 @@ def fetch_json(url, quota_marker=None, extra_headers=None, timeout_sec=CURL_TIME
         except subprocess.TimeoutExpired:
             last_err = f"요청 시간 초과({timeout_sec}초)"
         except subprocess.CalledProcessError as err:
-            # err에는 실행한 curl 명령어 전체(URL 포함)가 들어있어 그대로 출력하면
-            # 인증키가 로그에 노출된다. 종료 코드만 남긴다.
+            # 주소와 헤더는 명령행이 아니라 표준입력으로 넘기지만, err를 그대로
+            # 출력하는 습관이 생기지 않도록 종료 코드만 남긴다.
             last_err = f"curl 종료 코드 {err.returncode}"
         except json.JSONDecodeError as err:
             last_err = f"응답을 JSON으로 해석하지 못함: {err.msg}"

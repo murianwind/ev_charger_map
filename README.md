@@ -13,6 +13,8 @@ scripts/
 ├── kst_time.py          # 공통 유틸: 한국 표준시(KST) 계산
 ├── http_client.py       # 범용 HTTP 계층: curl 호출, 재시도, 한도초과 감지, 시크릿 마스킹
 ├── quota_cooldown.py    # 일일 호출 한도 초과 시 다음날까지 재시도를 쉬는 쿨다운 상태 관리
+├── filter_rules.py      # 제외 규칙(filter_rules.json) 로더 — 키워드/예외 문구/시설명 규칙
+├── filter_rules.json    # 제외 키워드와 "왜 넣었는지" 설명 (코드가 아니라 데이터로 관리)
 ├── address_parser.py    # 한글 주소 텍스트 파싱(주소+시설명 분리) 및 좌표 대략 검증
 ├── kakao_geocoder.py    # 카카오 로컬 API로 좌표 검증/보정, 역지오코딩, 장소명 검색 (선택 사항)
 ├── gov_charger_api.py   # 환경공단 API 전용: 페이지네이션, 필터, 지역(zcode) 요일별 그룹
@@ -25,10 +27,14 @@ scripts/
 └── commit_and_push.sh   # 워크플로 공용 — 커밋/푸시, push 거부 시 rebase 재시도
 tests/
 ├── features/*.feature   # BDD 시나리오 (한글 Gherkin)
-└── conftest.py          # 스텝 정의 (네트워크는 전부 가짜로 대체)
+├── conftest.py          # 지도·정부 API 가짜 fixture (네트워크는 전부 가짜로 대체)
+├── steps_*.py           # 영역별 스텝 정의 (http, 셸 스크립트, git, 쿨다운, 화면 함수 등)
+├── support.py           # 가짜 curl 실행기, 임시 git 저장소 등 공용 도구
+└── fakes/curl           # 테스트용 가짜 curl (PATH 앞에 끼워 호출 인자·표준입력을 기록)
 ```
 
 테스트 실행: `pip install -r requirements-dev.txt && python -m pytest tests`
+(화면 함수 시나리오는 Node.js가 필요합니다. 없으면 건너뛰고, CI에서는 실패로 처리합니다.)
 
 각 모듈은 자신의 계층만 안다는 원칙을 지켰습니다: `http_client`는 EV 충전소를
 모르고, `gov_charger_api`는 GeoJSON을 모르고, `geojson_store`는 API를 모릅니다.
@@ -42,8 +48,13 @@ tests/
 | 충전기 타입 | `chgerType`가 `02`(AC완속) / `09`(NACS) / `10`(DC콤보+NACS) |
 | 삭제 여부 | `delYn != "Y"` |
 | 시설 구분 | 아래 표 참고 — 20개 카테고리 제외 |
-| 텍스트 필터 | `limitDetail`/`useTime`에 "비개방"/"불가"/"금지"/"외부인"/"입주민"/"거주자"/"전용"/"직원" 등(`NON_OPEN_KEYWORDS` 전체 목록 참고) 포함 시 제외, 이용시간이 "미개방"으로 시작해도 제외 |
-| 시설명 필터 | `statNm`에 "교도소"/"경찰서"/"소방서" 등(`RESTRICTED_NAME_KEYWORDS`) 포함 시 제외 |
+| 텍스트 필터 | `limitDetail`/`useTime`에 "비개방"/"불가"/"금지"/"외부인"/"입주민"/"거주자"/"전용"/"직원" 등 포함 시 제외, 이용시간이 "미개방"으로 시작해도 제외. 키워드 전체 목록과 근거는 `scripts/filter_rules.json` |
+| 예외 문구 | "전기차 전용 주차구역", "직원 상주"처럼 키워드를 포함하지만 공개를 뜻하는 문구는 키워드를 찾기 전에 지운다(`filter_rules.json`의 `benign_phrases`) |
+| 시설명 필터 | `statNm`에 "교도소"/"경찰서"/"소방서" 등 포함 시 제외(`filter_rules.json`의 `restricted_name_keywords`) |
+
+제외 규칙을 고칠 때는 `filter_rules.json`만 고치면 됩니다. 지역 갱신 로그의
+"텍스트 규칙으로 제외한 충전소: 전용 12곳(예: …)" 줄이 규칙별 제외 수와 예시
+충전소를 보여주므로, 공개 충전소까지 빠지는지(오탐) 거기서 확인할 수 있습니다.
 
 `limitYn=N`이어도 `limitDetail`에 텍스트가 남아있는 경우, 팝업 하단에 "참고"
 메모로 노출됩니다 (실제로 이 필드 덕분에 위 텍스트 필터 조건들을 찾아냈습니다).
@@ -226,6 +237,11 @@ rebase로 다시 시도하고, 같은 파일이 충돌할 때만 스크립트를
 갱신하고, 지역 갱신이 그 스냅샷을 지도에 합칩니다. 조회에 실패하면
 스냅샷(=지도의 슈퍼차저)은 마지막 성공분 그대로 남습니다.
 
+홈 스케줄러 스크립트는 토큰과 웹훅 주소를 curl 명령행 인자가 아니라 표준입력으로
+넘깁니다(`combined-stack/secure_curl.sh`). 명령행 인자는 같은 서버의 `ps`에 그대로
+보이기 때문입니다. 러너 이미지는 버전 태그와 digest로 고정되어 있고(`Dockerfile`),
+새 버전은 Dependabot(`.github/dependabot.yml`)이 주 1회 PR로 알려 줍니다.
+
 `combined-stack/`의 파일(crontab, 스크립트)을 고치면 Portainer에서 스택을
 다시 빌드·배포해야 적용됩니다.
 
@@ -240,7 +256,9 @@ rebase로 다시 시도하고, 같은 파일이 충돌할 때만 스크립트를
   일부 지역이 실패한 경우 "(일부 지역 실패 — 재시도 대기)"가 같이 표시됩니다.
 - **API 일일 한도 초과 시**: 자동으로 다음날 자정(KST)까지 재시도를 쉬고,
   그동안 들어오는 실행 요청은 API를 아예 호출하지 않고 즉시 건너뜁니다
-  (`gov_charger_api`의 쿨다운 로직).
+  (`gov_charger_api`의 쿨다운 로직). 쿨다운 기록은 러너 작업 폴더 볼륨 안
+  (`EV_QUOTA_COOLDOWN_FILE`, 워크플로가 지정)에 저장되어 컨테이너를 다시 만들어도
+  남습니다. 환경변수가 없으면 임시 폴더를 씁니다.
 
 ## API 호출 주기에 대한 참고
 

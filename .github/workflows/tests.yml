@@ -2,10 +2,10 @@ name: Tests
 
 on:
   pull_request:
-    paths: ["scripts/**", "tests/**", "combined-stack/**", "requirements-dev.txt", ".github/workflows/tests.yml"]
+    paths: ["scripts/**", "tests/**", "combined-stack/**", "docs/index.html", ".github/**", "requirements-dev.txt"]
   push:
     branches: [main]
-    paths: ["scripts/**", "tests/**", "combined-stack/**", "requirements-dev.txt", ".github/workflows/tests.yml"]
+    paths: ["scripts/**", "tests/**", "combined-stack/**", "docs/index.html", ".github/**", "requirements-dev.txt"]
 
 permissions:
   contents: read
