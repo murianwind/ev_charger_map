@@ -14,7 +14,9 @@ WORKFLOWS = REPO_ROOT / ".github" / "workflows"
 
 @pytest.fixture
 def policy_case():
-    return types.SimpleNamespace(base_image=None, dependabot=None, copied=None, sourced=None, workflows=None)
+    return types.SimpleNamespace(
+        base_image=None, dependabot=None, copied=None, sourced=None, workflows=None, scripts=None, chmod_names=None
+    )
 
 
 @when("combined-stack/Dockerfile의 베이스 이미지를 읽으면")
@@ -78,6 +80,26 @@ def collect_sourced_files(policy_case):
 def sourced_files_are_copied(policy_case):
     assert policy_case.sourced, "source하는 파일을 하나도 찾지 못했습니다(정규식이 낡았을 수 있음)"
     assert policy_case.sourced <= set(policy_case.copied), policy_case.sourced - set(policy_case.copied)
+
+
+@when("combined-stack의 셸 스크립트를 모으면")
+def collect_stack_scripts(policy_case):
+    policy_case.scripts = {path.name for path in STACK.glob("*.sh")}
+    dockerfile = (STACK / "Dockerfile").read_text(encoding="utf-8")
+    policy_case.copied = [name.split("/")[-1] for name in re.findall(r"^COPY\s+(\S+)\s+\S+", dockerfile, re.MULTILINE)]
+    chmod_args = " ".join(re.findall(r"chmod \+x ([^&\n]*)", dockerfile.replace("\\\n", " ")))
+    policy_case.chmod_names = {path.split("/")[-1] for path in chmod_args.split()}
+
+
+@then("그 스크립트는 모두 Dockerfile에서 복사되고 실행 권한이 주어진다")
+def stack_scripts_are_shipped(policy_case):
+    assert policy_case.scripts
+    # source로 불러 쓰는 도우미(secure_curl.sh)는 실행할 일이 없어 chmod 대상이 아니다.
+    sourced_only = {"secure_curl.sh"}
+    for name in policy_case.scripts:
+        assert name in policy_case.copied, f"{name}이 Dockerfile에서 복사되지 않음"
+        if name not in sourced_only:
+            assert name in policy_case.chmod_names, f"{name}에 chmod +x가 없음"
 
 
 @when("update-chargers.yml과 update-status.yml을 읽으면")

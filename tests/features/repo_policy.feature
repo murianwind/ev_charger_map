@@ -19,6 +19,10 @@
     만일 combined-stack 스크립트들이 source하는 파일을 모으면
     그러면 그 파일은 모두 Dockerfile에서 복사된다
 
+  시나리오: combined-stack의 스크립트는 모두 이미지에 복사된다
+    만일 combined-stack의 셸 스크립트를 모으면
+    그러면 그 스크립트는 모두 Dockerfile에서 복사되고 실행 권한이 주어진다
+
   시나리오: 쿨다운 기록을 쓰는 두 워크플로는 기록을 러너 볼륨 안에 둔다
     만일 update-chargers.yml과 update-status.yml을 읽으면
     그러면 둘 다 쿨다운 기록 경로를 작업 공간의 부모 폴더로 지정한다

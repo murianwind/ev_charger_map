@@ -25,6 +25,7 @@ pytest_plugins = [
     "steps_filter_rules",
     "steps_frontend",
     "steps_repo_policy",
+    "steps_cron_env",
 ]
 
 import address_parser  # noqa: E402

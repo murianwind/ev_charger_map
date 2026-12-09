@@ -6,19 +6,8 @@ set -e
 # 기억해뒀다가, cron을 띄운 뒤 다시 그 자리로 돌아가서 원본 entrypoint를 이어받는다.
 RUNNER_HOME="$(pwd)"
 
-: "${ACCESS_TOKEN:?ACCESS_TOKEN 환경변수가 필요합니다 (러너 등록 + 워크플로 dispatch 겸용)}"
-: "${REPO_URL:?REPO_URL 환경변수가 필요합니다 (예: https://github.com/Murianwind/ev_charger_map)}"
-: "${RUNNER_NAME:?RUNNER_NAME 환경변수가 필요합니다 (헬스체크가 이 이름으로 러너 상태를 조회함)}"
-
-# cron은 로그인 셸이 아니라 환경변수를 못 물려받는다. trigger_workflow.sh와
-# check_runner_health.sh가 GitHub API를 호출할 때 필요한 값들을 파일로
-# 내보내둔다. DISCORD_WEBHOOK_URL은 선택 사항(비어있으면 알림 생략).
-{
-  echo "ACCESS_TOKEN=${ACCESS_TOKEN}"
-  echo "REPO_URL=${REPO_URL}"
-  echo "RUNNER_NAME=${RUNNER_NAME}"
-  echo "DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}"
-} > /etc/environment
+# cron이 쓸 환경변수 파일을 만든다(필수 변수 검사 포함, 비밀이 든 파일이라 권한은 600).
+/repo_scripts/write_cron_env.sh /etc/environment
 
 echo "[scheduler] cron 시작 (10분마다 상태 갱신 워크플로 dispatch, 매일 04:00 KST 지역 갱신 워크플로 dispatch + 04:35~09:35 매시 35분에 직전 지역 갱신이 실패했으면 재시도, 5분마다 러너 헬스체크)"
 cron
