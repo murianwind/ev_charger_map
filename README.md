@@ -248,6 +248,10 @@ rebase로 다시 시도하고, 같은 파일이 충돌할 때만 스크립트를
 넘깁니다(`combined-stack/secure_curl.sh`). 명령행 인자는 같은 서버의 `ps`에 그대로
 보이기 때문입니다. 러너 이미지는 버전 태그와 digest로 고정되어 있고(`Dockerfile`),
 새 버전은 Dependabot(`.github/dependabot.yml`)이 주 1회 PR로 알려 줍니다.
+cron이 읽는 환경변수 파일(`/etc/environment`, 토큰과 웹훅 주소가 들어 있음)은 컨테이너가
+시작할 때 `write_cron_env.sh`가 만들며, 만들 때부터 소유자만 읽고 쓸 수 있는 권한(600)입니다.
+재배포 뒤에는 `docker exec ev-charger-all-in-one stat -c '%a %U' /etc/environment`가
+`600 root`로 나오면 됩니다.
 
 `combined-stack/`의 파일(crontab, 스크립트)을 고치면 Portainer에서 스택을
 다시 빌드·배포해야 적용됩니다.
