@@ -1,6 +1,6 @@
 {
  "source": "supercharge.info",
- "updatedAt": "2026-11-28T10:29:32+09:00",
+ "updatedAt": "2026-12-13T16:36:20+09:00",
  "stations": [
   {
    "statId": "TESLA-10825",
@@ -50,7 +50,7 @@
   },
   {
    "statId": "TESLA-10828",
-   "statNm": "Gongju - 57 Nonsan Cheonan Expressway",
+   "statNm": "정안알밤휴게소(순천방향) 수퍼차저",
    "addr": "충남 공주시 정안면 장원리 507-2",
    "addrDetail": "",
    "location": "",
@@ -96,7 +96,7 @@
   },
   {
    "statId": "TESLA-10835",
-   "statNm": "Siheung - Expressway No.100, PanGyo",
+   "statNm": "시흥하늘휴게소(판교방향) 수퍼차저",
    "addr": "경기 시흥시 조남동 산 17-5",
    "addrDetail": "",
    "location": "",
@@ -119,7 +119,7 @@
   },
   {
    "statId": "TESLA-10834",
-   "statNm": "Siheung - Expressway No.100, Ilsan",
+   "statNm": "시흥하늘휴게소 수퍼차저",
    "addr": "경기 시흥시 조남동 190-1",
    "addrDetail": "",
    "location": "",
@@ -211,7 +211,7 @@
   },
   {
    "statId": "TESLA-11260",
-   "statNm": "Gimhae - JangYu-ro",
+   "statNm": "김해 수퍼차저",
    "addr": "경남 김해시 신문동 1414",
    "addrDetail": "",
    "location": "",
@@ -303,7 +303,7 @@
   },
   {
    "statId": "TESLA-11526",
-   "statNm": "Seoul - Gonghang-daero",
+   "statNm": "마곡 퀸즈파크9 수퍼차저",
    "addr": "서울 강서구 마곡동 797-11",
    "addrDetail": "",
    "location": "",
@@ -326,7 +326,7 @@
   },
   {
    "statId": "TESLA-11528",
-   "statNm": "Deokpyeong Rest Area - Gangneung",
+   "statNm": "덕평휴게소 수퍼차저",
    "addr": "경기 이천시 마장면 각평리 산 21-3",
    "addrDetail": "",
    "location": "",
@@ -349,7 +349,7 @@
   },
   {
    "statId": "TESLA-11527",
-   "statNm": "Deokpyeong Rest Area - Incheon",
+   "statNm": "덕평휴게소 수퍼차저",
    "addr": "경기도 이천시 마장면 덕이로154번길 287-76",
    "addrDetail": "",
    "location": "",
