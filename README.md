@@ -49,7 +49,7 @@ tests/
 | 삭제 여부 | `delYn != "Y"` |
 | 시설 구분 | 아래 표 참고 — 20개 카테고리 제외 |
 | 텍스트 필터 | `limitDetail`/`useTime`에 "비개방"/"불가"/"금지"/"외부인"/"입주민"/"거주자"/"전용"/"직원" 등 포함 시 제외, 이용시간이 "미개방"으로 시작해도 제외. 키워드 전체 목록과 근거는 `scripts/filter_rules.json` |
-| 예외 문구 | "전기차 전용 주차구역", "직원 상주"처럼 키워드를 포함하지만 공개를 뜻하는 문구는 키워드를 찾기 전에 지운다(`filter_rules.json`의 `benign_phrases`) |
+| 예외 문구 | "전기차 전용 주차구역", "직원 상주", "어댑터 사용 불가"처럼 키워드를 포함하지만 공개를 뜻하는 문구는 키워드를 찾기 전에 지운다(`filter_rules.json`의 `benign_phrases`) |
 | 시설명 필터 | `statNm`에 "교도소"/"경찰서"/"소방서" 등 포함 시 제외(`filter_rules.json`의 `restricted_name_keywords`) |
 
 제외 규칙을 고칠 때는 `filter_rules.json`만 고치면 됩니다. 지역 갱신 로그의
