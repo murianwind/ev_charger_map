@@ -98,6 +98,7 @@ class GitSandbox:
         self.runner = root / "runner"
         self.rival = root / "rival"
         self.in_actions = True
+        self.extra_env = {}
         self.result = None  # 마지막으로 실행한 스크립트의 결과
 
         self._git(root, "init", "-q", "--bare", "-b", "main", str(self.origin))
@@ -137,6 +138,7 @@ class GitSandbox:
         merged.pop("GITHUB_ACTIONS", None)  # 시험을 돌리는 환경(CI)의 값이 새어 들지 않게 한다
         if self.in_actions:
             merged["GITHUB_ACTIONS"] = "true"
+        merged.update(self.extra_env)
         return subprocess.run(
             ["bash", str(REPO_ROOT / "scripts" / "commit_and_push.sh"), "test commit", rerun_command, *files],
             cwd=self.runner, env=merged, capture_output=True, text=True, timeout=60,
