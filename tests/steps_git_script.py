@@ -34,6 +34,11 @@ def limit_push_attempts(sandbox, count):
     sandbox.extra_env["COMMIT_PUSH_MAX_ATTEMPTS"] = str(count)
 
 
+@given(parsers.parse('push 시도 횟수 환경변수가 "{value}"이다'))
+def set_attempts_variable(sandbox, value):
+    sandbox.extra_env["COMMIT_PUSH_MAX_ATTEMPTS"] = value
+
+
 @given(parsers.parse('다른 사람이 {name}를 "{content}"로 고쳐 먼저 push했다'))
 def rival_pushes(sandbox, name, content):
     sandbox.rival_pushes(name, content)
