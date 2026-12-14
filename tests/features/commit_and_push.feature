@@ -38,6 +38,22 @@
     그리고 원격 data.txt는 "rival"과 "rerun" 두 줄이다
     그리고 다시 실행 명령은 실행되었다
 
+  시나리오: 마지막 시도에서 충돌해도 다시 실행해 만든 커밋을 push한다
+    조건 push 시도는 최대 1번까지 허용된다
+    그리고 다른 사람이 data.txt를 "rival"로 고쳐 먼저 push했다
+    그리고 러너가 data.txt를 "runner"로 고쳤다
+    만일 다시 실행 명령 "echo rerun >> data.txt; touch rerun-marker"로 커밋·푸시 스크립트를 실행하면
+    그러면 스크립트는 종료 코드 0으로 끝난다
+    그리고 원격 data.txt는 "rival"과 "rerun" 두 줄이다
+
+  시나리오: 마지막 시도에서 충돌한 뒤 다시 실행한 명령이 실패해도 결과는 push하고 그 종료 코드로 끝난다
+    조건 push 시도는 최대 1번까지 허용된다
+    그리고 다른 사람이 data.txt를 "rival"로 고쳐 먼저 push했다
+    그리고 러너가 data.txt를 "runner"로 고쳤다
+    만일 다시 실행 명령 "echo rerun >> data.txt; exit 3"으로 커밋·푸시 스크립트를 실행하면
+    그러면 스크립트는 종료 코드 3으로 끝난다
+    그리고 원격 data.txt는 "rival"과 "rerun" 두 줄이다
+
   시나리오: 다시 실행한 명령이 실패하면 결과는 push하되 그 종료 코드로 끝난다
     조건 다른 사람이 data.txt를 "rival"로 고쳐 먼저 push했다
     그리고 러너가 data.txt를 "runner"로 고쳤다

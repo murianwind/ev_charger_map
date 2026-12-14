@@ -13,6 +13,9 @@
 # 종료 코드: push까지 끝났으면(또는 변경이 없으면) 0. 다시 돌린 명령이
 # 실패했으면 결과는 push하되 그 명령의 종료 코드를 그대로 돌려준다.
 # GitHub Actions 밖에서 실행하면 아무것도 건드리지 않고 2로 끝난다.
+#
+# 환경변수 COMMIT_PUSH_MAX_ATTEMPTS: push 시도 횟수(기본 3). 시도를 다 쓴 뒤에도
+# 충돌로 다시 실행해 만든 커밋이 있으면 한 번 더 push한다.
 set -uo pipefail
 
 # rebase가 충돌하면 `git reset --hard origin/main`으로 작업 트리를 통째로 되돌린다.
@@ -27,7 +30,7 @@ MESSAGE="$1"
 RERUN_COMMAND="$2"
 shift 2
 FILES=("$@")
-MAX_PUSH_ATTEMPTS=3
+MAX_PUSH_ATTEMPTS="${COMMIT_PUSH_MAX_ATTEMPTS:-3}"
 
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -69,5 +72,11 @@ for attempt in $(seq 1 "$MAX_PUSH_ATTEMPTS"); do
   fi
 done
 
-echo "오류: ${MAX_PUSH_ATTEMPTS}번 시도했지만 push하지 못했습니다." >&2
+# 마지막 시도에서 rebase가 충돌하면 다시 실행해 새로 커밋만 하고 루프가 끝난다.
+# 그 커밋을 버리지 않도록 마지막으로 한 번 더 push한다.
+if git push origin HEAD:main; then
+  exit "$rerun_status"
+fi
+
+echo "오류: ${MAX_PUSH_ATTEMPTS}번 시도 후 마지막 push도 실패했습니다." >&2
 exit 1
