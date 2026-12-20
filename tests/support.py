@@ -3,7 +3,6 @@
 - 정부 API 가짜 응답 재료(gov_item, page, GATEWAY_ERROR, REGIONS)
 - FakeCurl: PATH에 끼워 넣는 가짜 curl과 호출 기록 읽기
 - GitSandbox: 원격(bare) 저장소 하나와 그 복제본 둘(러너, 다른 사람)
-- run_shell: 셸 스크립트를 실제로 실행해 결과를 돌려주는 도우미
 """
 import json
 import os
@@ -71,14 +70,6 @@ class FakeCurl:
     @property
     def env(self):
         return {"FAKE_CURL_DIR": str(self.directory), "PATH": f"{FAKES_DIR}{os.pathsep}{os.environ['PATH']}"}
-
-
-def run_shell(script, *args, env=None, cwd=None):
-    """bash로 스크립트를 실행한다. 실패해도 예외 없이 CompletedProcess를 돌려준다."""
-    merged = {**os.environ, **(env or {})}
-    return subprocess.run(
-        ["bash", str(script), *args], env=merged, cwd=cwd, capture_output=True, text=True, timeout=60
-    )
 
 
 _GIT_ENV = {
