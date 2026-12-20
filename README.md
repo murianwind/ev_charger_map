@@ -212,16 +212,17 @@ data.go.kr 개발계정은 **하루 1,000건** 호출 제한이 있습니다. �
 
 ## 실행 환경
 
-두 스케줄이 실제로 도는 곳은 **오드로이드(홈서버)의 Docker 컨테이너**입니다
-(`combined-stack/`). data.go.kr API가 해외/클라우드 IP를 차단하는 것으로
-확인돼서, GitHub Actions의 클라우드 러너 대신 집 IP에서 도는 self-hosted
-러너를 씁니다.
+두 스케줄이 실제로 도는 곳은 **오드로이드(홈서버)의 Docker 컨테이너**입니다.
+data.go.kr API가 해외/클라우드 IP를 차단하는 것으로 확인돼서, GitHub Actions의
+클라우드 러너 대신 집 IP에서 도는 self-hosted 러너(라벨 `self-hosted, home-pc`)를 씁니다.
+러너 컨테이너(이미지, cron 스케줄러, 러너 상태 점검)는 별도 저장소 **home-runners**에서
+다른 집 러너와 함께 관리합니다.
 
 컨테이너 하나가 두 역할을 겸하는데, **실제 작업(스크립트 실행, git
 커밋/푸시)은 이 컨테이너가 직접 하지 않습니다.** 대신:
 
 1. 컨테이너 안의 **리눅스 cron**이 정해진 시각에 GitHub API로
-   `workflow_dispatch` 이벤트만 쏩니다 (`trigger_workflow.sh`).
+   `workflow_dispatch` 이벤트만 쏩니다.
 2. 같은 컨테이너에 등록돼 있는 **GitHub Actions self-hosted 러너**가 그
    요청을 받아서 실제 작업(파이썬 스크립트 실행 + git commit/push)을
    수행합니다.
@@ -244,21 +245,7 @@ rebase로 다시 시도하고, 같은 파일이 충돌할 때만 스크립트를
 갱신하고, 지역 갱신이 그 스냅샷을 지도에 합칩니다. 조회에 실패하면
 스냅샷(=지도의 슈퍼차저)은 마지막 성공분 그대로 남습니다.
 
-홈 스케줄러 스크립트는 토큰과 웹훅 주소를 curl 명령행 인자가 아니라 표준입력으로
-넘깁니다(`combined-stack/secure_curl.sh`). 명령행 인자는 같은 서버의 `ps`에 그대로
-보이기 때문입니다. 러너 이미지는 버전 태그와 digest로 고정되어 있고(`Dockerfile`),
-새 버전은 Dependabot(`.github/dependabot.yml`)이 주 1회 PR로 알려 줍니다.
-cron이 읽는 환경변수 파일(`/etc/environment`, 토큰과 웹훅 주소가 들어 있음)은 컨테이너가
-시작할 때 `write_cron_env.sh`가 만듭니다. 600 임시 파일에 다 쓴 뒤 제자리로 옮기므로, 재시작으로
-예전 644 파일이 남아 있어도 새 토큰이 느슨한 권한의 파일에 들어가는 순간이 없습니다.
-재배포 뒤에는 `docker exec ev-charger-all-in-one stat -c '%a %U' /etc/environment`가
-`600 root`로 나오면 됩니다.
-
-`combined-stack/`의 파일(crontab, 스크립트)을 고치면 Portainer에서 스택을
-다시 빌드·배포해야 적용됩니다.
-
-설정 방법은 `combined-stack/` 안의 파일들과 Portainer "Repository" 스택 배포
-방식을 참고하세요 (Dockerfile이 저장소에 같이 있어야 GUI만으로 빌드 가능).
+러너 컨테이너의 설정, 배포, 확인 방법은 home-runners 저장소의 README를 참고하세요.
 
 ## 실행 상태 확인
 

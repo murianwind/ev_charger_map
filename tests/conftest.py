@@ -18,14 +18,12 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 pytest_plugins = [
     "steps_common",
     "steps_http_client",
-    "steps_shell",
     "steps_git_script",
     "steps_quota_cooldown",
     "steps_geojson_store",
     "steps_filter_rules",
     "steps_frontend",
     "steps_repo_policy",
-    "steps_cron_env",
 ]
 
 import address_parser  # noqa: E402
