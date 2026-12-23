@@ -6,7 +6,8 @@
 # push가 거부되면(그 사이 다른 실행이 main에 먼저 push한 경우) 먼저
 # rebase로 우리 커밋을 최신 main 위에 올려 다시 push한다 — 서로 다른 파일을
 # 고친 경우엔 이걸로 끝나고, API를 다시 호출할 필요가 없다.
-# 같은 파일을 고쳐 rebase가 충돌할 때만, 최신 main에서 "다시 돌릴 명령"을
+# pull이 충돌 아닌 이유(네트워크 오류 등)로 실패하면 커밋을 그대로 두고 push를
+# 다시 시도한다. 같은 파일을 고쳐 rebase가 충돌할 때만, 최신 main에서 "다시 돌릴 명령"을
 # 처음부터 실행해 새로 커밋한다(우리 파일을 그대로 밀어넣으면 다른 실행이
 # 반영한 내용을 덮어써버리기 때문).
 #
@@ -15,6 +16,7 @@
 # GitHub Actions 밖에서 실행하면 아무것도 건드리지 않고 2로 끝난다.
 #
 # 환경변수 COMMIT_PUSH_MAX_ATTEMPTS: push 시도 횟수(양의 정수, 기본 3). 아니면 2로 끝난다.
+# 환경변수 COMMIT_PUSH_RETRY_DELAY_SEC: 충돌 아닌 pull 실패 뒤 기다릴 초(0 이상 정수, 기본 5).
 # 시도를 다 쓴 마지막 반복에서 rebase가 충돌해 다시 실행했든(새 커밋 생성), rebase가
 # 성공했든 그 커밋이 버려지지 않도록, 루프 뒤에 한 번 더 push한다. 이 마지막 push는
 # 거부돼도 rebase를 다시 시도하지 않고 바로 실패로 끝낸다(보너스 시도).
@@ -28,6 +30,13 @@ if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
   exit 2
 fi
 
+case "${COMMIT_PUSH_RETRY_DELAY_SEC:-5}" in
+  "" | *[!0-9]*)
+    echo "오류: COMMIT_PUSH_RETRY_DELAY_SEC는 0 이상의 정수여야 합니다: ${COMMIT_PUSH_RETRY_DELAY_SEC:-}" >&2
+    exit 2
+    ;;
+esac
+
 case "${COMMIT_PUSH_MAX_ATTEMPTS:-3}" in
   0 | *[!0-9]*)
     echo "오류: COMMIT_PUSH_MAX_ATTEMPTS는 양의 정수여야 합니다: ${COMMIT_PUSH_MAX_ATTEMPTS:-}" >&2
@@ -40,6 +49,7 @@ RERUN_COMMAND="$2"
 shift 2
 FILES=("$@")
 MAX_PUSH_ATTEMPTS="${COMMIT_PUSH_MAX_ATTEMPTS:-3}"
+RETRY_DELAY_SEC="${COMMIT_PUSH_RETRY_DELAY_SEC:-5}"
 
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -51,6 +61,17 @@ commit_changes() {
     return 1
   fi
   git commit -q -m "$MESSAGE"
+}
+
+# rebase가 진행 중이고 충돌(병합되지 않은) 파일이 있으면 0을 반환한다.
+rebase_has_conflicts() {
+  local rebase_merge rebase_apply
+  rebase_merge=$(git rev-parse --git-path rebase-merge)
+  rebase_apply=$(git rev-parse --git-path rebase-apply)
+  if [ ! -d "$rebase_merge" ] && [ ! -d "$rebase_apply" ]; then
+    return 1
+  fi
+  [ -n "$(git diff --name-only --diff-filter=U)" ]
 }
 
 if ! commit_changes; then
@@ -66,6 +87,17 @@ for attempt in $(seq 1 "$MAX_PUSH_ATTEMPTS"); do
   echo "push 거부됨(${attempt}/${MAX_PUSH_ATTEMPTS}) — 최신 main 위로 rebase 후 다시 시도합니다."
 
   if git pull --rebase origin main; then
+    continue
+  fi
+
+  # pull은 네트워크 오류 같은 충돌 아닌 이유로도 실패한다. rebase가 실제로 진행
+  # 중이고 충돌 파일이 있을 때만 처음부터 다시 실행하고, 그 밖의 실패는 우리
+  # 커밋을 그대로 둔 채 다음 push 시도로 넘긴다(API를 다시 부를 필요가 없다).
+  if ! rebase_has_conflicts; then
+    echo "pull 실패(충돌 아님) — 우리 커밋을 그대로 두고 push를 다시 시도합니다."
+    git rebase --abort >/dev/null 2>&1 || true
+    # 네트워크 오류가 잠깐 이어지는 동안 남은 시도를 곧바로 다 쓰지 않게 잠시 기다린다.
+    sleep "$RETRY_DELAY_SEC"
     continue
   fi
 

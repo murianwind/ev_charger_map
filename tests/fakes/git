@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# 테스트용 git 감싸기: FAKE_GIT_PULL_FAILURES 횟수만큼 `git pull`을 충돌 없이(네트워크
+# 오류처럼) 실패시키고, 나머지는 진짜 git(REAL_GIT)에 그대로 넘긴다.
+if [ "${1:-}" = "pull" ] && [ -n "${FAKE_GIT_STATE:-}" ]; then
+  count_file="$FAKE_GIT_STATE/pull_failures_done"
+  done_count=$(cat "$count_file" 2>/dev/null || echo 0)
+  if [ "$done_count" -lt "${FAKE_GIT_PULL_FAILURES:-0}" ]; then
+    echo $((done_count + 1)) > "$count_file"
+    echo "fatal: unable to access 'origin': Could not resolve host (테스트)" >&2
+    exit 1
+  fi
+fi
+exec "$REAL_GIT" "$@"
