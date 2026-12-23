@@ -41,6 +41,11 @@ def set_attempts_variable(sandbox, value):
     sandbox.extra_env["COMMIT_PUSH_MAX_ATTEMPTS"] = value
 
 
+@given(parsers.parse('재시도 대기 시간 환경변수가 "{value}"이다'))
+def set_retry_delay_variable(sandbox, value):
+    sandbox.extra_env["COMMIT_PUSH_RETRY_DELAY_SEC"] = value
+
+
 @given(parsers.parse('다른 사람이 {name}를 "{content}"로 고쳐 먼저 push했다'))
 def rival_pushes(sandbox, name, content):
     sandbox.rival_pushes(name, content)
@@ -51,8 +56,7 @@ def runner_edits(sandbox, name, content):
     sandbox.runner_edits(name, content)
 
 
-@given("러너의 첫 git pull이 충돌 없이 실패한다")
-def first_pull_fails(sandbox, tmp_path):
+def _fail_pulls(sandbox, tmp_path, count):
     state = tmp_path / "fake_git"
     state.mkdir()
     sandbox.extra_env.update(
@@ -60,9 +64,19 @@ def first_pull_fails(sandbox, tmp_path):
             "PATH": f"{FAKES_DIR}{os.pathsep}{os.environ['PATH']}",
             "REAL_GIT": shutil.which("git"),
             "FAKE_GIT_STATE": str(state),
-            "FAKE_GIT_PULL_FAILURES": "1",
+            "FAKE_GIT_PULL_FAILURES": str(count),
         }
     )
+
+
+@given("러너의 첫 git pull이 충돌 없이 실패한다")
+def first_pull_fails(sandbox, tmp_path):
+    _fail_pulls(sandbox, tmp_path, 1)
+
+
+@given("러너의 git pull이 매번 충돌 없이 실패한다")
+def every_pull_fails(sandbox, tmp_path):
+    _fail_pulls(sandbox, tmp_path, 99)
 
 
 @when(parsers.re(r'다시 실행 명령 "(?P<command>.*)"(?:으로|로) 커밋·푸시 스크립트를 실행하면'))

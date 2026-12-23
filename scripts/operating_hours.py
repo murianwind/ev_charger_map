@@ -35,28 +35,38 @@ def _to_minutes(hour_str, min_str):
     return hour * 60 + minute
 
 
-def _find_ranges(text):
-    """텍스트 안의 모든 시간 범위를 (start_분, end_분) 튜플 리스트로 반환한다."""
-    ranges = []
+def _range_matches(text):
+    """텍스트 안의 시간 범위를 (match, start_분, end_분)으로 차례로 돌려준다."""
     for m in _TIME_RANGE.finditer(text):
         start_hour, start_mark, start_min, end_hour, end_mark, end_min = m.groups()
         has_time_mark = start_mark or end_mark or m.group(0).rstrip().endswith("시")
         if not has_time_mark:
             continue  # "02-12"처럼 시각 표시가 전혀 없는 숫자 쌍(전화번호 조각 등)
-        ranges.append((_to_minutes(start_hour, start_min), _to_minutes(end_hour, end_min)))
-    return ranges
+        yield m, _to_minutes(start_hour, start_min), _to_minutes(end_hour, end_min)
+
+
+def _find_ranges(text):
+    """텍스트 안의 모든 시간 범위를 (start_분, end_분) 튜플 리스트로 반환한다."""
+    return [(start, end) for _m, start, end in _range_matches(text)]
 
 
 def _side_of_24h(text):
     """"24시간"이 평일과 주말 중 어느 쪽 설명인지 돌려준다("weekday"/"weekend").
-    "24시간" 바로 앞에 나온 마지막 요일 단어로 판별하고, 앞에 요일 단어가
-    없으면 판별할 수 없으므로 None을 돌려준다."""
+    "평일 24시간 / 주말 09:00~18:00"처럼 요일 단어를 시간 앞에 적는 형식만
+    판별한다: "24시간" 바로 앞에 나온 마지막 요일 단어가 그 쪽이다. 요일 단어보다
+    시간이 먼저 나오는 형식("09:00~18:00(평일) / 24시간(주말)")이거나 "24시간"
+    앞에 요일 단어가 없으면 판별할 수 없으므로 None을 돌려준다."""
     idx = text.find("24시간")
+    first_day_word = min(
+        (pos for pos in (text.find(w) for w in (*_WEEKDAY_WORDS, *_WEEKEND_WORDS)) if pos != -1),
+        default=-1,
+    )
+    first_range = next((m.start() for m, _s, _e in _range_matches(text)), -1)
+    if first_day_word == -1 or idx < first_day_word or (first_range != -1 and first_range < first_day_word):
+        return None
     before = text[:idx]
     last_weekday = max(before.rfind(w) for w in _WEEKDAY_WORDS)
     last_weekend = max(before.rfind(w) for w in _WEEKEND_WORDS)
-    if last_weekday == -1 and last_weekend == -1:
-        return None
     return "weekday" if last_weekday > last_weekend else "weekend"
 
 

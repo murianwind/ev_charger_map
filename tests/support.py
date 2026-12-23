@@ -89,7 +89,7 @@ class GitSandbox:
         self.runner = root / "runner"
         self.rival = root / "rival"
         self.in_actions = True
-        self.extra_env = {}
+        self.extra_env = {"COMMIT_PUSH_RETRY_DELAY_SEC": "0"}  # 시험에서는 재시도 대기 없이
         self.result = None  # 마지막으로 실행한 스크립트의 결과
 
         self._git(root, "init", "-q", "--bare", "-b", "main", str(self.origin))

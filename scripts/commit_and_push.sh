@@ -16,6 +16,7 @@
 # GitHub Actions 밖에서 실행하면 아무것도 건드리지 않고 2로 끝난다.
 #
 # 환경변수 COMMIT_PUSH_MAX_ATTEMPTS: push 시도 횟수(양의 정수, 기본 3). 아니면 2로 끝난다.
+# 환경변수 COMMIT_PUSH_RETRY_DELAY_SEC: 충돌 아닌 pull 실패 뒤 기다릴 초(0 이상 정수, 기본 5).
 # 시도를 다 쓴 마지막 반복에서 rebase가 충돌해 다시 실행했든(새 커밋 생성), rebase가
 # 성공했든 그 커밋이 버려지지 않도록, 루프 뒤에 한 번 더 push한다. 이 마지막 push는
 # 거부돼도 rebase를 다시 시도하지 않고 바로 실패로 끝낸다(보너스 시도).
@@ -29,6 +30,13 @@ if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
   exit 2
 fi
 
+case "${COMMIT_PUSH_RETRY_DELAY_SEC:-5}" in
+  "" | *[!0-9]*)
+    echo "오류: COMMIT_PUSH_RETRY_DELAY_SEC는 0 이상의 정수여야 합니다: ${COMMIT_PUSH_RETRY_DELAY_SEC:-}" >&2
+    exit 2
+    ;;
+esac
+
 case "${COMMIT_PUSH_MAX_ATTEMPTS:-3}" in
   0 | *[!0-9]*)
     echo "오류: COMMIT_PUSH_MAX_ATTEMPTS는 양의 정수여야 합니다: ${COMMIT_PUSH_MAX_ATTEMPTS:-}" >&2
@@ -41,6 +49,7 @@ RERUN_COMMAND="$2"
 shift 2
 FILES=("$@")
 MAX_PUSH_ATTEMPTS="${COMMIT_PUSH_MAX_ATTEMPTS:-3}"
+RETRY_DELAY_SEC="${COMMIT_PUSH_RETRY_DELAY_SEC:-5}"
 
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -87,6 +96,8 @@ for attempt in $(seq 1 "$MAX_PUSH_ATTEMPTS"); do
   if ! rebase_has_conflicts; then
     echo "pull 실패(충돌 아님) — 우리 커밋을 그대로 두고 push를 다시 시도합니다."
     git rebase --abort >/dev/null 2>&1 || true
+    # 네트워크 오류가 잠깐 이어지는 동안 남은 시도를 곧바로 다 쓰지 않게 잠시 기다린다.
+    sleep "$RETRY_DELAY_SEC"
     continue
   fi
 
