@@ -25,6 +25,10 @@ scripts/
 ├── fetch_status.py      # 델타 진입점 — 최근 상태 변경분만 갱신
 ├── fetch_tesla.py       # 슈퍼차저 진입점 — supercharge.info 조회 후 스냅샷 갱신
 └── commit_and_push.sh   # 워크플로 공용 — 커밋/푸시, push 거부 시 rebase 재시도
+docs/
+├── index.html           # 지도 화면 — 카카오 지도, 마커·검색·위치 등 화면 동작
+├── map-core.js          # 화면의 순수 함수 — 필터, 운영시간, 이스케이프, 팝업 HTML, 상태줄 문구
+└── data/chargers.geojson
 tests/
 ├── features/*.feature   # BDD 시나리오 (한글 Gherkin)
 ├── conftest.py          # 지도·정부 API 가짜 fixture (네트워크는 전부 가짜로 대체)
@@ -34,7 +38,7 @@ tests/
 ```
 
 테스트 실행: `pip install -r requirements-dev.txt && python -m pytest tests`
-(화면 함수 시나리오는 Node.js가 필요합니다. 없으면 건너뛰고, CI에서는 실패로 처리합니다.)
+(화면 함수 시나리오는 Node.js로 `docs/map-core.js`를 직접 불러 검증하므로 Node.js가 필요합니다. 없으면 건너뛰고, CI에서는 실패로 처리합니다.)
 
 각 모듈은 자신의 계층만 안다는 원칙을 지켰습니다: `http_client`는 EV 충전소를
 모르고, `gov_charger_api`는 GeoJSON을 모르고, `geojson_store`는 API를 모릅니다.

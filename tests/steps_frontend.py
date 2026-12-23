@@ -1,42 +1,33 @@
-"""docs/index.html 안의 순수 함수를 Node로 직접 실행해 검증하는 스텝.
+"""docs/map-core.js의 순수 함수를 Node로 직접 불러 검증하는 스텝.
 
-브라우저나 DOM 없이 함수 소스만 잘라서 돌린다. Node가 없는 환경에서는 건너뛴다.
+브라우저나 DOM 없이 map-core.js를 require해서 돌린다. Node가 없는 환경에서는 건너뛴다.
 """
 import json
 import os
 import shutil
 import subprocess
 import types
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from pytest_bdd import parsers, then, when
 
 from support import REPO_ROOT
 
-INDEX_HTML = REPO_ROOT / "docs" / "index.html"
+MAP_CORE_JS = REPO_ROOT / "docs" / "map-core.js"
+KST = timezone(timedelta(hours=9))
 
 
-def _function_source(name):
-    """index.html에서 `function name(...) { ... }` 한 덩어리를 중괄호 짝으로 잘라낸다."""
-    html = INDEX_HTML.read_text(encoding="utf-8")
-    start = html.index(f"function {name}(")
-    depth, index = 0, html.index("{", start)
-    while True:
-        depth += {"{": 1, "}": -1}.get(html[index], 0)
-        if depth == 0:
-            return html[start : index + 1]
-        index += 1
-
-
-def _run_js(function_names, expression):
+def _run_js(expression):
+    """map-core.js를 core로 불러 expression을 계산하고 JSON으로 돌려받는다."""
     node = shutil.which("node")
     if node is None:
         # CI에서 Node가 사라졌는데 조용히 건너뛰면 화면 함수 검증이 통째로 빠진다.
         if os.environ.get("CI"):
             pytest.fail("CI에 Node.js가 없습니다")
         pytest.skip("Node.js가 없어 화면 함수 시나리오를 건너뜁니다")
-    code = "\n".join(_function_source(n) for n in function_names)
-    code += f"\nconsole.log(JSON.stringify({expression}));"
+    code = f"const core = require({json.dumps(str(MAP_CORE_JS))});\n"
+    code += f"console.log(JSON.stringify({expression}));"
     out = subprocess.run([node, "-e", code], capture_output=True, text=True, check=True, timeout=30).stdout
     return json.loads(out)
 
@@ -48,12 +39,12 @@ def js_case():
 
 @when(parsers.re(r"문자열 '(?P<text>.*)'을 이스케이프하면"))
 def escape_text(js_case, text):
-    js_case.result = _run_js(["escapeHtml"], f"escapeHtml({json.dumps(text)})")
+    js_case.result = _run_js(f"core.escapeHtml({json.dumps(text)})")
 
 
 @when("빈 문자열을 이스케이프하면")
 def escape_empty(js_case):
-    js_case.result = _run_js(["escapeHtml"], 'escapeHtml("")')
+    js_case.result = _run_js('core.escapeHtml("")')
 
 
 @then(parsers.re(r"이스케이프 결과는 '(?P<expected>.*)'이다"))
@@ -63,9 +54,83 @@ def escape_result(js_case, expected):
 
 @when(parsers.re(r"자바스크립트 값 '(?P<expression>.*)'을 표시용 문자열로 바꾸면"))
 def to_display_text(js_case, expression):
-    js_case.result = _run_js(["escapeHtml", "textOrDash"], f"textOrDash({expression})")
+    js_case.result = _run_js(f"core.textOrDash({expression})")
 
 
 @then(parsers.re(r"표시용 문자열은 '(?P<expected>.*)'이다"))
 def display_text_result(js_case, expected):
     assert js_case.result == expected
+
+
+@when(parsers.re(r"층 구분 '(?P<floor_type>.*)'과 층 번호 '(?P<floor_num>.*)'로 층 표시를 만들면"))
+def make_floor_label(js_case, floor_type, floor_num):
+    props = {"floorType": floor_type, "floorNum": floor_num}
+    js_case.result = _run_js(f"core.floorLabel({json.dumps(props)})")
+
+
+@then(parsers.re(r"층 표시는 '(?P<expected>.*)'이다"))
+def floor_label_result(js_case, expected):
+    assert js_case.result == expected
+
+
+@when(parsers.re(r"층 번호가 '(?P<floor_num>.*)'인 충전소의 팝업을 만들면"))
+def make_popup_with_floor(js_case, floor_num):
+    props = {
+        "statNm": "테스트 충전소",
+        "addr": "대전광역시 유성구 테스트로 1",
+        "floorType": "B",
+        "floorNum": floor_num,
+        "chargers": [{"chgerTypeName": "AC완속", "stat": "2", "statName": "충전가능"}],
+    }
+    js_case.result = _run_js(f"core.buildPopup({json.dumps(props)})")
+
+
+@then(parsers.re(r"팝업에는 '(?P<text>.*)'이 들어 있다"))
+def popup_contains(js_case, text):
+    assert text in js_case.result
+
+
+@then(parsers.re(r"팝업에는 '(?P<text>.*)'가 없다"))
+def popup_lacks(js_case, text):
+    assert text not in js_case.result
+
+
+@when(parsers.re(r"마커 안내 '(?P<marker>.*)'와 위치 안내 '(?P<location>.*)'로 상태줄 문구를 만들면"))
+def make_status_text(js_case, marker, location):
+    js_case.result = _run_js(f"core.composeStatusText({json.dumps(marker)}, {json.dumps(location)})")
+
+
+@then(parsers.re(r"상태줄 문구는 '(?P<expected>.*)'이다"))
+def status_text_result(js_case, expected):
+    assert js_case.result == expected
+
+
+@when(
+    parsers.re(
+        r"고른 종류가 '(?P<types>.*)'일 때 충전기 '(?P<charger>.*)' "
+        r"테슬라 '(?P<tesla>맞음|아님)'인 충전소를 거르면"
+    )
+)
+def filter_by_type(js_case, types, charger, tesla):
+    feature = {
+        "properties": {
+            "isTesla": tesla == "맞음",
+            "chargers": [{"chgerType": charger}] if charger else [],
+        }
+    }
+    chosen = [t for t in types.split(",") if t]
+    js_case.result = _run_js(
+        f"core.stationMatchesTypeFilter({json.dumps(feature)}, new Set({json.dumps(chosen)}))"
+    )
+
+
+@when(parsers.re(r"운영시간 '(?P<hours>.*)'인 충전소를 한국 시각 '(?P<when>.*)'에 거르면"))
+def filter_by_hours(js_case, hours, when):
+    now_ms = int(datetime.fromisoformat(when).replace(tzinfo=KST).timestamp() * 1000)
+    feature = {"properties": {"hours": json.loads(hours)}}
+    js_case.result = _run_js(f"core.stationMatchesHoursFilter({json.dumps(feature)}, false, {now_ms})")
+
+
+@then(parsers.re(r"필터 결과는 '(?P<expected>true|false)'이다"))
+def filter_result(js_case, expected):
+    assert js_case.result is (expected == "true")
