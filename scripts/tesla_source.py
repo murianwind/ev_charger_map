@@ -38,7 +38,9 @@ def _truncate_after_supercharger(name):
 # 근처에서 "테슬라"로 찾은 장소가 매장·서비스센터 같은 관계없는 곳일 수 있어서,
 # 이름이나 분류로 충전소임이 확인되는 장소만 채택한다. 카카오 표기가
 # "전기차충전소"/"전기차 충전소"로 섞여 있어 공백을 빼고 비교한다.
-_CHARGER_PLACE_KEYWORDS = (*_SUPERCHARGER_KEYWORDS, "전기차충전소")
+# "카카오T 테슬라충전소 오토파크점 주차장"처럼 분류는 주차장이어도 이름에
+# "테슬라충전소"가 들어간 곳은 실제 충전소다.
+_CHARGER_PLACE_KEYWORDS = (*_SUPERCHARGER_KEYWORDS, "전기차충전소", "테슬라충전소")
 
 
 def _is_charger_place(document):

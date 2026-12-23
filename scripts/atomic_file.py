@@ -6,7 +6,19 @@ os.replace로 한 번에 바꾸면, 실패해도 기존 파일은 그대로 남�
 """
 import json
 import os
+import stat
 import tempfile
+
+# 새 파일 기본 권한: 소유자 읽기·쓰기, 나머지 읽기(웹 서버 등 다른 사용자가 읽을 수 있게).
+_DEFAULT_MODE = 0o644
+
+
+def _target_mode(path):
+    """바꿔 넣을 파일이 가질 권한. 기존 파일이 있으면 그 권한을 그대로 쓴다."""
+    try:
+        return stat.S_IMODE(os.stat(path).st_mode)
+    except FileNotFoundError:
+        return _DEFAULT_MODE
 
 
 def write_json_atomic(path, data, *, trailing_newline=False, **dump_kwargs):
@@ -20,6 +32,8 @@ def write_json_atomic(path, data, *, trailing_newline=False, **dump_kwargs):
             json.dump(data, f, **dump_kwargs)
             if trailing_newline:
                 f.write("\n")
+        # mkstemp는 0600으로 만들므로, 직접 덮어쓰던 때처럼 기존 권한을 유지한다.
+        os.chmod(temp_path, _target_mode(path))
         os.replace(temp_path, path)
     except BaseException:
         if os.path.exists(temp_path):

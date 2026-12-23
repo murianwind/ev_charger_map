@@ -342,13 +342,15 @@ def snapshot_has_korean(world, count):
     tesla_snapshot.save_snapshot(stations, "2026-11-13T04:02:20+09:00")
 
 
-def _install_tesla_kakao(world, places, fail_lat=None):
+def _install_tesla_kakao(world, places, fails=lambda _lat, _is_keyword: False):
     """카카오 장소 검색은 places를, 주소 변환은 "카카오 주소 <사이트 번호>"를 돌려주는 가짜.
-    places가 None이면 둘 다 결과 없이(documents=[]) 응답한다. fail_lat 좌표 호출만 실패한다."""
+    places가 None이면 둘 다 결과 없이(documents=[]) 응답한다. fails(위도, 장소 검색인지)가
+    참인 호출은 실패한다. 호출 횟수는 world.kakao_calls에 센다."""
     def fake_fetch(url, **_kwargs):
+        world.kakao_calls += 1
         query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
         lat = float(query["y"][0])
-        if fail_lat is not None and lat == fail_lat:
+        if fails(lat, "keyword" in url):
             raise http_client.FetchError("시간 초과(테스트)")
         if places is None:
             return {"documents": []}
@@ -382,7 +384,17 @@ def kakao_finds_two(world, n1, c1, n2, c2):
 
 @given(parsers.parse("카카오 API가 슈퍼차저 {index:d}번 좌표에서만 실패한다"))
 def kakao_fails_for_site(world, index):
-    _install_tesla_kakao(world, world.kakao_places, fail_lat=_site_lat(index))
+    _install_tesla_kakao(world, world.kakao_places, lambda lat, _kw: lat == _site_lat(index))
+
+
+@given(parsers.parse("카카오 장소 검색만 슈퍼차저 {index:d}번 좌표에서 실패한다"))
+def kakao_keyword_fails_for_site(world, index):
+    _install_tesla_kakao(world, world.kakao_places, lambda lat, kw: kw and lat == _site_lat(index))
+
+
+@given(parsers.parse("카카오 API가 슈퍼차저 {index:d}번 좌표부터 계속 실패한다"))
+def kakao_fails_from_site(world, index):
+    _install_tesla_kakao(world, world.kakao_places, lambda lat, _kw: lat >= _site_lat(index))
 
 
 @given("카카오 장소 검색과 주소 변환이 결과 없이 응답한다")
