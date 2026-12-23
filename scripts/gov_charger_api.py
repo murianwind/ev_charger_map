@@ -123,7 +123,8 @@ _NOT_OPENED_REASON = f"text:{NOT_OPENED_USE_TIME_PREFIX}(이용시간)"
 #
 # 지역명(ZCODE_NAMES)은 .github/workflows/update-chargers.yml의 region_day
 # 드롭다운 문구를 자동 생성하는 데도 쓰인다(scripts/sync_region_day_options.py).
-# 이 매핑을 바꾸면 그 스크립트를 다시 돌려서 워크플로 파일도 같이 갱신해야 한다.
+# 이 매핑을 바꾸면 그 스크립트를 다시 돌려서 워크플로 파일도 같은 커밋에 갱신해야
+# 한다(어긋나면 Tests 워크플로의 --check가 실패한다).
 ZCODE_NAMES = {
     "11": "서울", "12": "광주전남", "36": "세종",
     "41": "경기", "44": "충남", "50": "제주",

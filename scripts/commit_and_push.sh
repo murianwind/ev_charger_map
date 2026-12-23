@@ -6,7 +6,8 @@
 # push가 거부되면(그 사이 다른 실행이 main에 먼저 push한 경우) 먼저
 # rebase로 우리 커밋을 최신 main 위에 올려 다시 push한다 — 서로 다른 파일을
 # 고친 경우엔 이걸로 끝나고, API를 다시 호출할 필요가 없다.
-# 같은 파일을 고쳐 rebase가 충돌할 때만, 최신 main에서 "다시 돌릴 명령"을
+# pull이 충돌 아닌 이유(네트워크 오류 등)로 실패하면 커밋을 그대로 두고 push를
+# 다시 시도한다. 같은 파일을 고쳐 rebase가 충돌할 때만, 최신 main에서 "다시 돌릴 명령"을
 # 처음부터 실행해 새로 커밋한다(우리 파일을 그대로 밀어넣으면 다른 실행이
 # 반영한 내용을 덮어써버리기 때문).
 #
@@ -53,6 +54,17 @@ commit_changes() {
   git commit -q -m "$MESSAGE"
 }
 
+# rebase가 진행 중이고 충돌(병합되지 않은) 파일이 있으면 0을 반환한다.
+rebase_has_conflicts() {
+  local rebase_merge rebase_apply
+  rebase_merge=$(git rev-parse --git-path rebase-merge)
+  rebase_apply=$(git rev-parse --git-path rebase-apply)
+  if [ ! -d "$rebase_merge" ] && [ ! -d "$rebase_apply" ]; then
+    return 1
+  fi
+  [ -n "$(git diff --name-only --diff-filter=U)" ]
+}
+
 if ! commit_changes; then
   echo "변경 없음, 커밋 생략"
   exit 0
@@ -66,6 +78,15 @@ for attempt in $(seq 1 "$MAX_PUSH_ATTEMPTS"); do
   echo "push 거부됨(${attempt}/${MAX_PUSH_ATTEMPTS}) — 최신 main 위로 rebase 후 다시 시도합니다."
 
   if git pull --rebase origin main; then
+    continue
+  fi
+
+  # pull은 네트워크 오류 같은 충돌 아닌 이유로도 실패한다. rebase가 실제로 진행
+  # 중이고 충돌 파일이 있을 때만 처음부터 다시 실행하고, 그 밖의 실패는 우리
+  # 커밋을 그대로 둔 채 다음 push 시도로 넘긴다(API를 다시 부를 필요가 없다).
+  if ! rebase_has_conflicts; then
+    echo "pull 실패(충돌 아님) — 우리 커밋을 그대로 두고 push를 다시 시도합니다."
+    git rebase --abort >/dev/null 2>&1 || true
     continue
   fi
 

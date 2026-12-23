@@ -1,10 +1,12 @@
 """scripts/commit_and_push.sh 시나리오의 스텝. 실제 git으로 임시 저장소를 만들어 실행한다."""
+import os
+import shutil
 import subprocess
 
 import pytest
 from pytest_bdd import given, parsers, then, when
 
-from support import GitSandbox
+from support import FAKES_DIR, GitSandbox
 
 
 @pytest.fixture
@@ -47,6 +49,20 @@ def rival_pushes(sandbox, name, content):
 @given(parsers.parse('러너가 {name}를 "{content}"로 고쳤다'))
 def runner_edits(sandbox, name, content):
     sandbox.runner_edits(name, content)
+
+
+@given("러너의 첫 git pull이 충돌 없이 실패한다")
+def first_pull_fails(sandbox, tmp_path):
+    state = tmp_path / "fake_git"
+    state.mkdir()
+    sandbox.extra_env.update(
+        {
+            "PATH": f"{FAKES_DIR}{os.pathsep}{os.environ['PATH']}",
+            "REAL_GIT": shutil.which("git"),
+            "FAKE_GIT_STATE": str(state),
+            "FAKE_GIT_PULL_FAILURES": "1",
+        }
+    )
 
 
 @when(parsers.re(r'다시 실행 명령 "(?P<command>.*)"(?:으로|로) 커밋·푸시 스크립트를 실행하면'))

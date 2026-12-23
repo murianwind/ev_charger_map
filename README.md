@@ -34,7 +34,7 @@ tests/
 ├── conftest.py          # 지도·정부 API 가짜 fixture (네트워크는 전부 가짜로 대체)
 ├── steps_*.py           # 영역별 스텝 정의 (http, 셸 스크립트, git, 쿨다운, 화면 함수 등)
 ├── support.py           # 가짜 curl 실행기, 임시 git 저장소 등 공용 도구
-└── fakes/curl           # 테스트용 가짜 curl (PATH 앞에 끼워 호출 인자·표준입력을 기록)
+└── fakes/              # 테스트용 가짜 curl(호출 인자·표준입력 기록), git(pull 실패 흉내) — PATH 앞에 끼움
 ```
 
 테스트 실행: `pip install -r requirements-dev.txt && python -m pytest tests`
@@ -189,7 +189,11 @@ data.go.kr 개발계정은 **하루 1,000건** 호출 제한이 있습니다. �
 | 일 | 대구(27), 울산(31) |
 
 큰 지역과 작은 지역을 섞어 하루 부담을 비슷하게 맞췄습니다 (`scripts/gov_charger_api.py`의
-`DAY_ZCODE_GROUPS`만 고치면 재조정 가능). 처음 배포하거나 데이터를 통째로
+`DAY_ZCODE_GROUPS`만 고치면 재조정 가능). 이 표나 `ZCODE_NAMES`를 고칠 때는
+`python scripts/sync_region_day_options.py`를 실행해 `update-chargers.yml`의
+region_day 드롭다운도 같은 커밋에 함께 고쳐 주세요. 둘이 어긋나면 Tests 워크플로
+(`--check`)가 실패로 알려 줍니다(워크플로 파일은 기본 토큰으로 push할 수 없어
+자동으로 고쳐 커밋하지 않습니다). 처음 배포하거나 데이터를 통째로
 다시 채우고 싶을 땐 `FULL_SEED=1` 환경변수로 실행하면 전체 지역을 한 번에
 갱신합니다 (GitHub Actions에서 수동 실행 시 체크박스로도 선택 가능 — 평소
 자동 실행에는 쓰지 않습니다).

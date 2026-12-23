@@ -6,7 +6,7 @@
     {"kind": "always"}                                   # 24시간/상시
     {"kind": "daily", "start": 540, "end": 1080}          # 매일 같은 시간(분 단위, 자정=0)
     {"kind": "weekday_only", "start": 540, "end": 1080}   # 평일만(주말 언급 없음 -> 주말엔 숨김)
-    {"kind": "weekday_weekend", "start": ..., "end": ..., "weekendStart": ..., "weekendEnd": ...}  # 주말 start==end면 주말 종일
+    {"kind": "weekday_weekend", "start": ..., "end": ..., "weekendStart": ..., "weekendEnd": ...}  # start==end인 쪽은 종일
     {"kind": "unknown"}                                   # 파싱 실패/빈 값 -> 항상 표시(안전)
 
 start/end는 자정 기준 분(0~1439)이다. start > end면 자정을 넘기는(익일까지)
@@ -47,6 +47,19 @@ def _find_ranges(text):
     return ranges
 
 
+def _side_of_24h(text):
+    """"24시간"이 평일과 주말 중 어느 쪽 설명인지 돌려준다("weekday"/"weekend").
+    "24시간" 바로 앞에 나온 마지막 요일 단어로 판별하고, 앞에 요일 단어가
+    없으면 판별할 수 없으므로 None을 돌려준다."""
+    idx = text.find("24시간")
+    before = text[:idx]
+    last_weekday = max(before.rfind(w) for w in _WEEKDAY_WORDS)
+    last_weekend = max(before.rfind(w) for w in _WEEKEND_WORDS)
+    if last_weekday == -1 and last_weekend == -1:
+        return None
+    return "weekday" if last_weekday > last_weekend else "weekend"
+
+
 def parse_use_time(text):
     """useTime 원본 텍스트를 구조화된 dict로 변환한다."""
     text = (text or "").strip()
@@ -59,10 +72,17 @@ def parse_use_time(text):
 
     if "24시간" in text or text == "상시":
         if has_weekday_word and has_weekend_word and ranges:
-            # "평일 09:00~18:00 / 주말 24시간"처럼 평일은 시간제, 주말만 24시간인
-            # 경우 — 통째로 24시간으로 보면 평일 운영시간 밖에도 열린 걸로 나온다.
+            # "평일 09:00~18:00 / 주말 24시간"처럼 한쪽만 24시간이고 다른 쪽은
+            # 시간제인 경우 — 통째로 24시간으로 보면 시간제 쪽 운영시간 밖에도
+            # 열린 걸로 나온다. "24시간"이 어느 요일 단어에 붙었는지로 방향을
+            # 정하고(start==end는 종일), 판별할 수 없으면 unknown으로 둔다.
             start, end = ranges[0]
-            return {"kind": "weekday_weekend", "start": start, "end": end, "weekendStart": 0, "weekendEnd": 0}
+            side = _side_of_24h(text)
+            if side == "weekend":
+                return {"kind": "weekday_weekend", "start": start, "end": end, "weekendStart": 0, "weekendEnd": 0}
+            if side == "weekday":
+                return {"kind": "weekday_weekend", "start": 0, "end": 0, "weekendStart": start, "weekendEnd": end}
+            return {"kind": "unknown"}
         return {"kind": "always"}
 
     if _SAME_ALL_WEEK_PATTERN.search(text):

@@ -38,6 +38,16 @@
     그리고 원격 data.txt는 "rival"과 "rerun" 두 줄이다
     그리고 다시 실행 명령은 실행되었다
 
+  시나리오: 충돌이 아닌 이유로 pull이 실패하면 다시 실행하지 않고 push를 다시 시도한다
+    조건 다른 사람이 other.txt를 "rival"로 고쳐 먼저 push했다
+    그리고 러너가 data.txt를 "runner"로 고쳤다
+    그리고 러너의 첫 git pull이 충돌 없이 실패한다
+    만일 다시 실행 명령 "touch rerun-marker"로 커밋·푸시 스크립트를 실행하면
+    그러면 스크립트는 종료 코드 0으로 끝난다
+    그리고 원격 data.txt는 "runner"다
+    그리고 원격 other.txt는 "rival"이다
+    그리고 다시 실행 명령은 실행되지 않았다
+
   시나리오: 마지막 시도에서 충돌해도 다시 실행해 만든 커밋을 push한다
     조건 push 시도는 최대 1번까지 허용된다
     그리고 다른 사람이 data.txt를 "rival"로 고쳐 먼저 push했다
