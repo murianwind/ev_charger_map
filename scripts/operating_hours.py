@@ -54,8 +54,9 @@ def _side_of_24h(text):
     """"24시간"이 평일과 주말 중 어느 쪽 설명인지 돌려준다("weekday"/"weekend").
     "평일 24시간 / 주말 09:00~18:00"처럼 요일 단어를 시간 앞에 적는 형식만
     판별한다: "24시간" 바로 앞에 나온 마지막 요일 단어가 그 쪽이다. 요일 단어보다
-    시간이 먼저 나오는 형식("09:00~18:00(평일) / 24시간(주말)")이거나 "24시간"
-    앞에 요일 단어가 없으면 판별할 수 없으므로 None을 돌려준다."""
+    시간이 먼저 나오는 형식("09:00~18:00(평일) / 24시간(주말)"), 앞뒤 표기가
+    섞인 형식("평일 09:00~18:00 / 24시간(주말)"), "24시간" 앞에 요일 단어가 없는
+    경우는 판별할 수 없으므로 None을 돌려준다."""
     idx = text.find("24시간")
     first_day_word = min(
         (pos for pos in (text.find(w) for w in (*_WEEKDAY_WORDS, *_WEEKEND_WORDS)) if pos != -1),
@@ -67,6 +68,11 @@ def _side_of_24h(text):
     before = text[:idx]
     last_weekday = max(before.rfind(w) for w in _WEEKDAY_WORDS)
     last_weekend = max(before.rfind(w) for w in _WEEKEND_WORDS)
+    # "평일 09:00~18:00 / 24시간(주말)"처럼 마지막 요일 단어와 "24시간" 사이에
+    # 시간 범위가 있으면 그 요일 단어는 이미 그 시간에 쓰인 것이라 판별할 수 없다.
+    last_day_word = max(last_weekday, last_weekend)
+    if any(last_day_word < m.start() < idx for m, _s, _e in _range_matches(text)):
+        return None
     return "weekday" if last_weekday > last_weekend else "weekend"
 
 
