@@ -2,7 +2,7 @@
 import os
 
 from http_client import fetch_json
-from kakao_geocoder import find_nearby_place_name, reverse_geocode
+from kakao_geocoder import KakaoUnavailableError, find_nearby_place_name, reverse_geocode
 from operating_hours import parse_use_time
 
 SUPERCHARGE_INFO_URL = "https://supercharge.info/service/supercharge/allSites"
@@ -35,7 +35,44 @@ def _truncate_after_supercharger(name):
     return name
 
 
-def fetch_tesla_superchargers():
+# 근처에서 "테슬라"로 찾은 장소가 매장·서비스센터 같은 관계없는 곳일 수 있어서,
+# 이름이나 분류로 충전소임이 확인되는 장소만 채택한다. 카카오 표기가
+# "전기차충전소"/"전기차 충전소"로 섞여 있어 공백을 빼고 비교한다.
+# "카카오T 테슬라충전소 오토파크점 주차장"처럼 분류는 주차장이어도 이름에
+# "테슬라충전소"가 들어간 곳은 실제 충전소다.
+_CHARGER_PLACE_KEYWORDS = (*_SUPERCHARGER_KEYWORDS, "전기차충전소", "테슬라충전소")
+
+
+def _is_charger_place(document):
+    text = f"{document.get('place_name') or ''} {document.get('category_name') or ''}".replace(" ", "")
+    return any(keyword in text for keyword in _CHARGER_PLACE_KEYWORDS)
+
+
+def _korean_name(lat, lng, english_name, previous):
+    """카카오맵의 충전소 장소명(한글). 충전소로 확인되는 장소가 없으면 영문 이름,
+    카카오에 물어보지 못했으면 기존 스냅샷의 이름(없으면 영문 이름)을 쓴다."""
+    try:
+        place_name = find_nearby_place_name(lat, lng, "테슬라", accept=_is_charger_place)
+    except KakaoUnavailableError:
+        return previous["statNm"] if previous else english_name
+    return _truncate_after_supercharger(place_name) if place_name else english_name
+
+
+def _korean_address(lat, lng, english_addr, english_detail, previous):
+    """(주소, 상세주소, 카카오 응답 여부). 카카오가 응답했는데 결과가 없으면 영문 주소,
+    물어보지 못했으면 기존 스냅샷의 주소(없으면 영문 주소)를 쓴다."""
+    try:
+        korean_addr = reverse_geocode(lat, lng)
+    except KakaoUnavailableError:
+        if previous:
+            return previous.get("addr", english_addr), previous.get("addrDetail", english_detail), False
+        return english_addr, english_detail, False
+    if korean_addr:
+        return korean_addr, "", True
+    return english_addr, english_detail, True
+
+
+def fetch_tesla_superchargers(previous_stations=()):
     """한국 소재의 '운영중(OPEN)' 슈퍼차저만 받아와 station dict 리스트로 반환한다.
     조회에 실패하면 None을 반환한다 — 빈 리스트("한국에 슈퍼차저가 없다")와
     구분해야 호출부가 기존 목록을 지울지 말지 판단할 수 있다.
@@ -49,13 +86,17 @@ def fetch_tesla_superchargers():
     (teslaSummary)만 만들어 저장한다.
 
     주소도 영문(state/city/street)만 제공돼서, KAKAO_REST_API_KEY가 설정돼
-    있으면 좌표를 한글 주소로 변환(reverse geocoding)해 표시한다. 키가 없거나
-    변환에 실패하면 기존 영문 state/city를 그대로 쓴다.
+    있으면 좌표를 한글 주소로 변환(reverse geocoding)해 표시한다. 카카오가
+    결과 없이 응답하면 영문 state/city를 쓴다.
 
     사이트 이름("Daejeon - DCC" 같은 영문 축약 이름)은 번역이 아니라, 카카오맵에
-    그 좌표 근처 "테슬라"로 등록된 장소가 있는지 검색해서 있으면 그 한글
-    이름으로 대체한다. 등록된 장소가 없으면(아직 카카오맵에 안 올라온 경우)
-    기존 영문 이름을 정리해서 그대로 쓴다.
+    그 좌표 근처 "테슬라"로 등록된 장소 중 충전소로 확인되는 곳이 있으면 그 한글
+    이름으로 대체한다. 그런 장소가 없으면(아직 카카오맵에 안 올라온 경우)
+    영문 이름을 정리해서 그대로 쓴다.
+
+    카카오 호출이 실패한 사이트는(결과 없음과 구분) previous_stations(기존
+    스냅샷)의 같은 statId에 있던 이름과 주소를 그대로 둔다 — 일시 장애로
+    한글 이름·주소가 영문으로 덮어써지지 않게 하기 위함이다.
 
     V2 전용(또는 버전 구분이 없어 확인 불가한) 슈퍼차저는 제외한다 — V3 이상만
     보여달라는 요청에 따른 것이다.
@@ -66,9 +107,10 @@ def fetch_tesla_superchargers():
         print(f"경고: 테슬라 슈퍼차저(supercharge.info) 조회 실패: {err}")
         return None
 
+    previous_by_id = {station.get("statId"): station for station in previous_stations}
     stations = []
     skipped_below_v3 = 0
-    korean_addr_count = 0
+    kakao_answered_count = 0
     for site in sites:
         addr = site.get("address") or {}
         country = addr.get("country") or ""
@@ -107,29 +149,30 @@ def fetch_tesla_superchargers():
         if power_kw:
             summary += f" 최대 {power_kw}kW"
 
+        stat_id = f"TESLA-{site.get('id')}"
+        previous = previous_by_id.get(stat_id)
         raw_name = site.get("name") or "테슬라 수퍼차저"
         cleaned_english_name = raw_name.replace(", South Korea", "").replace("South Korea - ", "")
-        korean_place_name = find_nearby_place_name(lat, lng, "테슬라")
-        station_name = _truncate_after_supercharger(korean_place_name) if korean_place_name else cleaned_english_name
+        station_name = _korean_name(lat, lng, cleaned_english_name, previous)
 
         # supercharge.info의 주소는 영문(state/city/street)뿐이라, 이미 갖고
         # 있는 좌표로 카카오 좌표->한글주소 변환(reverse geocoding)을 해서
-        # 한글 주소로 바꿔 보여준다. 카카오 키가 없거나 실패하면 기존처럼
-        # 영문 state/city를 그대로 쓴다.
-        korean_addr = reverse_geocode(lat, lng)
-        if korean_addr:
-            korean_addr_count += 1
-            display_addr = korean_addr
-            display_addr_detail = ""
-        else:
-            display_addr = " ".join(filter(None, [addr.get("state"), addr.get("city")]))
-            display_addr_detail = addr.get("street") or ""
+        # 한글 주소로 바꿔 보여준다.
+        display_addr, display_addr_detail, kakao_answered = _korean_address(
+            lat,
+            lng,
+            " ".join(filter(None, [addr.get("state"), addr.get("city")])),
+            addr.get("street") or "",
+            previous,
+        )
+        if kakao_answered:
+            kakao_answered_count += 1
 
         display_use_time = site.get("hours") or "24시간 이용가능"
 
         stations.append(
             {
-                "statId": f"TESLA-{site.get('id')}",
+                "statId": stat_id,
                 "statNm": station_name,
                 "addr": display_addr,
                 "addrDetail": display_addr_detail,
@@ -151,10 +194,10 @@ def fetch_tesla_superchargers():
             }
         )
 
-    if stations and korean_addr_count == 0 and os.environ.get("KAKAO_REST_API_KEY"):
-        # 카카오 키가 있는데 한글 주소가 하나도 안 나왔다 — 카카오 API에 못
-        # 닿은 것이다. 이대로 저장하면 이름/주소가 전부 영문으로 덮어써지므로
-        # 조회 실패로 취급한다.
+    if stations and kakao_answered_count == 0 and os.environ.get("KAKAO_REST_API_KEY"):
+        # 카카오 키가 있는데 주소 변환이 한 번도 응답하지 않았다 — 카카오 API에
+        # 못 닿은 것이다. 새로 생긴 사이트는 영문으로만 남으므로 조회 실패로
+        # 취급하고 기존 스냅샷을 지킨다.
         print("경고: 카카오 좌표→주소 변환이 전부 실패했습니다 — 슈퍼차저 조회를 실패로 처리합니다.")
         return None
 

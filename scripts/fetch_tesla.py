@@ -22,13 +22,14 @@ MIN_KEEP_RATIO = 0.5
 
 def run():
     """스냅샷이 최신 상태가 되면 True, 갱신하지 못했으면 False."""
-    stations = fetch_tesla_superchargers()
+    previous = load_snapshot()
+    previous_stations = previous["stations"] if previous else []
+
+    stations = fetch_tesla_superchargers(previous_stations)
     if stations is None:
         print("슈퍼차저 조회 실패 — 기존 스냅샷을 유지합니다.")
         return False
 
-    previous = load_snapshot()
-    previous_stations = previous["stations"] if previous else []
     if not stations or len(stations) < len(previous_stations) * MIN_KEEP_RATIO:
         print(
             f"경고: 슈퍼차저가 {len(previous_stations)}개소에서 {len(stations)}개소로 줄었습니다. "

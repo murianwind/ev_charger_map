@@ -44,27 +44,34 @@ def _haversine_km(lat1, lng1, lat2, lng2):
     return 2 * r * asin(sqrt(a))
 
 
+class KakaoUnavailableError(Exception):
+    """카카오에 물어보지 못했다(키 없음, 호출 실패, 연속 실패로 호출 중단).
+    "물어봤는데 결과가 없다"와 구분하기 위한 예외다 — 결과 없음은 None이다."""
+
+
 def _kakao_documents(url):
-    """카카오 API를 호출해 documents 리스트를 반환한다. 키가 없거나, 호출이
-    실패하거나, 결과가 없으면 전부 None으로 통일한다 — 호출부는 이유를
-    구분할 필요 없이 그냥 폴백하면 되기 때문이다. geocode_address/
-    reverse_geocode/find_nearby_place_name 세 함수가 공통으로 쓴다.
+    """카카오 API를 호출해 documents 리스트를 반환한다(결과가 없으면 빈 리스트).
+    키가 없거나, 호출이 실패하거나, 연속 실패로 호출을 멈춘 상태면
+    KakaoUnavailableError를 낸다 — 호출부가 "실패"와 "결과 없음"을 구분해
+    다르게 처리할 수 있게 하기 위함이다.
     """
     global _consecutive_failures
     key = os.environ.get("KAKAO_REST_API_KEY")
-    if not key or _consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
-        return None
+    if not key:
+        raise KakaoUnavailableError("KAKAO_REST_API_KEY가 설정되지 않았습니다")
+    if _consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+        raise KakaoUnavailableError("연속 실패로 이번 실행에서는 카카오 호출을 멈췄습니다")
     try:
         data = fetch_json(
             url, extra_headers={"Authorization": f"KakaoAK {key}"}, timeout_sec=KAKAO_TIMEOUT_SEC
         )
-    except Exception:  # noqa: BLE001 - 지오코딩 실패는 전체 실행을 막지 않고 건너뛴다
+    except Exception as err:  # noqa: BLE001 - 어떤 이유로 실패하든 "물어보지 못함"으로 통일한다
         _consecutive_failures += 1
         if _consecutive_failures == MAX_CONSECUTIVE_FAILURES:
             print(f"경고: 카카오 API가 {MAX_CONSECUTIVE_FAILURES}번 연속 실패 — 이번 실행에서는 더 호출하지 않습니다.")
-        return None
+        raise KakaoUnavailableError(str(err)) from err
     _consecutive_failures = 0
-    return data.get("documents") or None
+    return data.get("documents") or []
 
 
 def geocode_address(addr):
@@ -74,7 +81,10 @@ def geocode_address(addr):
     if not addr:
         return None
     url = f"{KAKAO_GEOCODE_URL}?query={urllib.parse.quote(addr)}"
-    documents = _kakao_documents(url)
+    try:
+        documents = _kakao_documents(url)
+    except KakaoUnavailableError:
+        return None  # 좌표 검증은 선택 사항이라 실패해도 원본 좌표로 진행한다
     if not documents:
         return None
 
@@ -87,8 +97,9 @@ def geocode_address(addr):
 
 def reverse_geocode(lat, lng):
     """좌표를 한글 주소로 변환한다 (도로명주소 우선, 없으면 지번주소).
-    키가 없거나 실패하거나 결과가 없으면 None을 반환한다 — 테슬라 슈퍼차저처럼
-    영문 주소만 있는 데이터를 한글 주소로 바꿔 표시하기 위한 용도다.
+    결과가 없으면 None, 카카오에 물어보지 못했으면 KakaoUnavailableError —
+    테슬라 슈퍼차저처럼 영문 주소만 있는 데이터를 한글 주소로 바꿔 표시하기
+    위한 용도다.
     """
     url = f"{KAKAO_COORD2ADDR_URL}?x={lng}&y={lat}"
     documents = _kakao_documents(url)
@@ -104,11 +115,12 @@ def reverse_geocode(lat, lng):
     return address.get("address_name") or None
 
 
-def find_nearby_place_name(lat, lng, keyword, radius_m=NEARBY_PLACE_SEARCH_RADIUS_M):
-    """좌표 근처(radius_m 이내)에서 keyword로 장소를 검색해, 가장 가까운
-    결과의 실제 등록된 이름(한글)을 반환한다. 이건 번역이 아니라 "이 위치에
-    카카오맵상 등록된 장소가 있는지" 찾는 것이다 — 없으면(예: 그 슈퍼차저가
-    카카오맵에 아직 등록 안 된 경우) None을 반환한다.
+def find_nearby_place_name(lat, lng, keyword, accept=None, radius_m=NEARBY_PLACE_SEARCH_RADIUS_M):
+    """좌표 근처(radius_m 이내)에서 keyword로 장소를 검색해, 가까운 순으로
+    accept(document)를 만족하는 첫 결과의 실제 등록된 이름(한글)을 반환한다.
+    accept가 없으면 가장 가까운 결과를 쓴다. 이건 번역이 아니라 "이 위치에
+    카카오맵상 등록된 장소가 있는지" 찾는 것이다 — 맞는 장소가 없으면 None,
+    카카오에 물어보지 못했으면 KakaoUnavailableError를 낸다.
     """
     if not keyword:
         return None
@@ -116,11 +128,10 @@ def find_nearby_place_name(lat, lng, keyword, radius_m=NEARBY_PLACE_SEARCH_RADIU
         {"query": keyword, "x": lng, "y": lat, "radius": radius_m, "sort": "distance"}
     )
     url = f"{KAKAO_KEYWORD_SEARCH_URL}?{params}"
-    documents = _kakao_documents(url)
-    if not documents:
-        return None
-
-    return documents[0].get("place_name") or None
+    for document in _kakao_documents(url):
+        if accept is None or accept(document):
+            return document.get("place_name") or None
+    return None
 
 
 def verify_and_correct(addr, lat, lng):
