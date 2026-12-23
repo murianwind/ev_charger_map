@@ -4,6 +4,7 @@
 바꿔 끼우고, geojson/스냅샷/쿨다운 파일은 테스트마다 임시 폴더에 둔다.
 """
 import json
+import os
 import sys
 import urllib.parse
 from pathlib import Path
@@ -304,13 +305,18 @@ def status_count(world, count):
 
 # ---------- 테슬라 ----------
 
+def _site_lat(index):
+    # 사이트마다 좌표를 달리 둬서 카카오 가짜가 어느 사이트의 호출인지 구분할 수 있게 한다.
+    return round(37.5 + index * 0.01, 4)
+
+
 def _supercharge_site(index):
     return {
         "id": index,
         "name": f"Seoul - Site {index}",
         "status": "OPEN",
         "address": {"country": "South Korea", "state": "Seoul", "city": "Seoul"},
-        "gps": {"latitude": 37.5, "longitude": 127.0},
+        "gps": {"latitude": _site_lat(index), "longitude": 127.0},
         "stalls": {"v3": 8},
         "stallCount": 8,
         "powerKilowatt": 250,
@@ -325,6 +331,88 @@ def _snapshot_stations():
 @given(parsers.parse("슈퍼차저 스냅샷에 {count:d}개소가 있다"))
 def snapshot_has(world, count):
     tesla_snapshot.save_snapshot([_tesla_station(i) for i in range(count)], "2026-11-13T04:02:20+09:00")
+
+
+@given(parsers.parse("슈퍼차저 스냅샷에 한글 이름과 주소가 있는 {count:d}개소가 있다"))
+def snapshot_has_korean(world, count):
+    stations = [
+        {**_tesla_station(i), "statNm": f"기존 수퍼차저 {i}", "addr": f"기존 주소 {i}", "addrDetail": ""}
+        for i in range(count)
+    ]
+    tesla_snapshot.save_snapshot(stations, "2026-11-13T04:02:20+09:00")
+
+
+def _install_tesla_kakao(world, places, fail_lat=None):
+    """카카오 장소 검색은 places를, 주소 변환은 "카카오 주소 <사이트 번호>"를 돌려주는 가짜.
+    places가 None이면 둘 다 결과 없이(documents=[]) 응답한다. fail_lat 좌표 호출만 실패한다."""
+    def fake_fetch(url, **_kwargs):
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        lat = float(query["y"][0])
+        if fail_lat is not None and lat == fail_lat:
+            raise http_client.FetchError("시간 초과(테스트)")
+        if places is None:
+            return {"documents": []}
+        if "coord2address" in url:
+            index = round((lat - 37.5) / 0.01)
+            return {"documents": [{"road_address": {"address_name": f"카카오 주소 {index}"}}]}
+        return {"documents": places}
+
+    world.kakao_places = places
+    world.monkeypatch.setattr(kakao_geocoder, "fetch_json", fake_fetch)
+
+
+def _place(name, category):
+    return {"place_name": name, "category_name": category}
+
+
+@given(parsers.re(r'카카오 장소 검색이 "(?P<name>[^"]+)"\(분류 "(?P<category>[^"]+)"\)(만|를) 찾는다'))
+def kakao_finds_one(world, name, category):
+    _install_tesla_kakao(world, [_place(name, category)])
+
+
+@given(
+    parsers.re(
+        r'카카오 장소 검색이 "(?P<n1>[^"]+)"\(분류 "(?P<c1>[^"]+)"\)과 '
+        r'"(?P<n2>[^"]+)"\(분류 "(?P<c2>[^"]+)"\)를 찾는다'
+    )
+)
+def kakao_finds_two(world, n1, c1, n2, c2):
+    _install_tesla_kakao(world, [_place(n1, c1), _place(n2, c2)])
+
+
+@given(parsers.parse("카카오 API가 슈퍼차저 {index:d}번 좌표에서만 실패한다"))
+def kakao_fails_for_site(world, index):
+    _install_tesla_kakao(world, world.kakao_places, fail_lat=_site_lat(index))
+
+
+@given("카카오 장소 검색과 주소 변환이 결과 없이 응답한다")
+def kakao_returns_nothing(world):
+    _install_tesla_kakao(world, None)
+
+
+@given("파일 쓰기가 중간에 실패한다")
+def file_write_fails(broken_json_dump):
+    broken_json_dump()
+
+
+def _snapshot_station(index):
+    return next(s for s in _snapshot_stations() if s["statId"] == f"TESLA-{index}")
+
+
+@then(parsers.parse('슈퍼차저 {index:d}번의 이름은 "{name}"이다'))
+def snapshot_station_name(world, index, name):
+    assert _snapshot_station(index)["statNm"] == name
+
+
+@then(parsers.parse('슈퍼차저 {index:d}번의 주소는 "{addr}"이다'))
+def snapshot_station_addr(world, index, addr):
+    assert _snapshot_station(index)["addr"] == addr
+
+
+@then("스냅샷 폴더에 임시 파일이 남지 않는다")
+def no_snapshot_temp_files(world):
+    folder = os.path.dirname(tesla_snapshot.SNAPSHOT_PATH)
+    assert os.listdir(folder) == [os.path.basename(tesla_snapshot.SNAPSHOT_PATH)]
 
 
 @given("슈퍼차저 스냅샷이 없다")
@@ -344,7 +432,15 @@ def tesla_responds(world, count):
 
 @when("슈퍼차저 스냅샷 갱신을 실행하면")
 def run_tesla(world):
-    world.result = fetch_tesla.run()
+    try:
+        world.result = fetch_tesla.run()
+    except OSError as err:
+        world.result = err
+
+
+@then("오류가 난다")
+def run_raised(world):
+    assert isinstance(world.result, OSError)
 
 
 @then(parsers.parse("슈퍼차저 스냅샷은 {count:d}개소다"))

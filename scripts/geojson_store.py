@@ -6,6 +6,8 @@
 import json
 import os
 
+from atomic_file import write_json_atomic
+
 GEOJSON_PATH = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "docs", "data", "chargers.geojson")
 )
@@ -19,9 +21,7 @@ def load_geojson():
 
 
 def save_geojson(geojson):
-    os.makedirs(os.path.dirname(GEOJSON_PATH), exist_ok=True)
-    with open(GEOJSON_PATH, "w", encoding="utf-8") as f:
-        json.dump(geojson, f, ensure_ascii=False)
+    write_json_atomic(GEOJSON_PATH, geojson, ensure_ascii=False)
 
 
 def station_to_feature(station):

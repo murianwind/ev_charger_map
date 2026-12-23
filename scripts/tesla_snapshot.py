@@ -8,6 +8,8 @@ GitHub 호스팅 러너)와 지도 반영(fetch_chargers.py, 집 러너)을 이 
 import json
 import os
 
+from atomic_file import write_json_atomic
+
 SNAPSHOT_PATH = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "data", "tesla_snapshot.json")
 )
@@ -22,8 +24,5 @@ def load_snapshot():
 
 
 def save_snapshot(stations, updated_at):
-    os.makedirs(os.path.dirname(SNAPSHOT_PATH), exist_ok=True)
     snapshot = {"source": "supercharge.info", "updatedAt": updated_at, "stations": stations}
-    with open(SNAPSHOT_PATH, "w", encoding="utf-8") as f:
-        json.dump(snapshot, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    write_json_atomic(SNAPSHOT_PATH, snapshot, trailing_newline=True, ensure_ascii=False, indent=1)

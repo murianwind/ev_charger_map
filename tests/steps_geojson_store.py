@@ -1,4 +1,5 @@
 """geojson_store 시나리오의 스텝. 지도 파일은 conftest의 world fixture가 임시 폴더로 돌려둔다."""
+import os
 import types
 
 import pytest
@@ -99,3 +100,16 @@ def region_succeeds(store_case, region):
 def pending_entry_is(store_case, region, since, attempts):
     entry = geojson_store.load_geojson()["meta"]["pendingRegions"][REGIONS[region][0]]
     assert entry == {"since": since, "attempts": attempts}
+
+
+@when(parsers.parse("부산을 새 충전소 {count:d}개소로 교체하다 실패하면"))
+def replace_busan_fails(store_case, count):
+    stations = [_station(f"NEW-26-{i}", "26") for i in range(count)]
+    with pytest.raises(OSError):
+        _update_map(lambda g: geojson_store.replace_regions(g, ["26"], stations))
+
+
+@then("지도 폴더에 임시 파일이 남지 않는다")
+def no_map_temp_files(store_case):
+    folder = os.path.dirname(geojson_store.GEOJSON_PATH)
+    assert os.listdir(folder) == [os.path.basename(geojson_store.GEOJSON_PATH)]
