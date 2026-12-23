@@ -1,6 +1,6 @@
 {
  "source": "supercharge.info",
- "updatedAt": "2026-12-13T16:36:20+09:00",
+ "updatedAt": "2026-12-24T07:57:54+09:00",
  "stations": [
   {
    "statId": "TESLA-10825",
@@ -441,7 +441,7 @@
   },
   {
    "statId": "TESLA-4146",
-   "statNm": "Tesla 창원스토어",
+   "statNm": "창원 상남 수퍼차저",
    "addr": "경상남도 창원시 성산구 중앙대로100번길 13",
    "addrDetail": "",
    "location": "",
@@ -2189,7 +2189,7 @@
   },
   {
    "statId": "TESLA-6881",
-   "statNm": "티픽처",
+   "statNm": "화도 디스플레인 수퍼차저",
    "addr": "경기 남양주시 화도읍 마석우리 48-17",
    "addrDetail": "",
    "location": "",
@@ -2373,7 +2373,7 @@
   },
   {
    "statId": "TESLA-3699",
-   "statNm": "테슬라선불폰",
+   "statNm": "소피텔 수퍼차저",
    "addr": "서울특별시 송파구 잠실로 209",
    "addrDetail": "",
    "location": "",
@@ -2603,7 +2603,7 @@
   },
   {
    "statId": "TESLA-7619",
-   "statNm": "카조아",
+   "statNm": "인천 모다아울렛 수퍼차저",
    "addr": "인천 서해구 원창동 496",
    "addrDetail": "",
    "location": "",
@@ -2626,7 +2626,7 @@
   },
   {
    "statId": "TESLA-5052",
-   "statNm": "Tesla 부산 스토어",
+   "statNm": "부산 센텀시티 수퍼차저",
    "addr": "부산광역시 해운대구 센텀남대로 59",
    "addrDetail": "",
    "location": "",
@@ -3178,7 +3178,7 @@
   },
   {
    "statId": "TESLA-9109",
-   "statNm": "Tesla 강남 스토어",
+   "statNm": "강남 빌딩엠 수퍼차저",
    "addr": "서울특별시 강남구 언주로 711",
    "addrDetail": "",
    "location": "",
@@ -3408,7 +3408,7 @@
   },
   {
    "statId": "TESLA-3745",
-   "statNm": "Tesla 제주스토어",
+   "statNm": "제주 테슬라스토어 수퍼차저",
    "addr": "제주특별자치도 제주시 오라삼동 2108",
    "addrDetail": "",
    "location": "",
@@ -3523,7 +3523,7 @@
   },
   {
    "statId": "TESLA-1153",
-   "statNm": "Tesla 여의도 스토어",
+   "statNm": "IFC몰 수퍼차저",
    "addr": "서울특별시 영등포구 국제금융로 10",
    "addrDetail": "",
    "location": "",
@@ -3684,7 +3684,7 @@
   },
   {
    "statId": "TESLA-5574",
-   "statNm": "Tesla 세종 서비스센터",
+   "statNm": "세종 대평주유소 수퍼차저",
    "addr": "세종특별자치시 대평동 735",
    "addrDetail": "",
    "location": "",
