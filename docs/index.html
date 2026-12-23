@@ -407,14 +407,11 @@ const DEFAULT_LEVEL = 13;
 const CLUSTER_MIN_LEVEL = 6;
 
 const statusBar = document.getElementById("status-bar");
-// 상태줄 안내 두 가지를 따로 들고 있다가 composeStatusText로 합쳐 보여준다 —
+// 상태줄 안내 두 가지(마커 상한, 위치)를 따로 들고 합쳐 보여준다 —
 // 화면을 다시 그릴 때(마커 안내 갱신) 위치 안내가 지워지지 않게 하기 위함.
-let markerNotice = "";
-let locationNotice = "";
-
-function updateStatusBar() {
-  statusBar.textContent = composeStatusText(markerNotice, locationNotice);
-}
+const statusNotices = createStatusNotices((text) => {
+  statusBar.textContent = text;
+});
 const lastUpdatedEl = document.getElementById("last-updated");
 
 let map;
@@ -541,10 +538,11 @@ function renderVisible() {
     clusterer.addMarkers(markers);
   }
 
-  markerNotice = capped
-    ? `현재 화면에 ${withinBounds.length.toLocaleString()}개소 중 ${MAX_MARKERS.toLocaleString()}개만 표시 중 — 더 확대해 보세요`
-    : "";
-  updateStatusBar();
+  statusNotices.setMarkerNotice(
+    capped
+      ? `현재 화면에 ${withinBounds.length.toLocaleString()}개소 중 ${MAX_MARKERS.toLocaleString()}개만 표시 중 — 더 확대해 보세요`
+      : ""
+  );
 }
 
 let userLatLng = null;
@@ -797,21 +795,21 @@ function goToUserLocation() {
 
 function requestLocation() {
   if (!navigator.geolocation) {
-    locationNotice = "이 브라우저는 위치 정보를 지원하지 않습니다.";
+    statusNotices.setLocationNotice("이 브라우저는 위치 정보를 지원하지 않습니다.");
     renderVisible();
     return;
   }
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const center = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
-      locationNotice = "";
+      statusNotices.setLocationNotice("");
       showUserLocation(center);
       setBoundsForRadius(center, RADIUS_KM);
       renderVisible();
     },
     (err) => {
       console.warn("위치 정보를 가져오지 못했습니다:", err.message);
-      locationNotice = "위치 권한이 없어 현재 화면 기준으로 표시합니다.";
+      statusNotices.setLocationNotice(locationErrorNotice(err));
       renderVisible();
     },
     { timeout: 8000, maximumAge: 5 * 60 * 1000 }

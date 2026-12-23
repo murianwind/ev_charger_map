@@ -202,6 +202,36 @@ function composeStatusText(markerNotice, locationNotice) {
   return [markerNotice, locationNotice].filter(Boolean).join(" · ");
 }
 
+// 두 안내를 따로 들고 있다가 바뀔 때마다 합친 문구를 render(text)로 넘긴다.
+// renderVisible은 setMarkerNotice만, 위치 요청은 setLocationNotice만 부른다.
+function createStatusNotices(render) {
+  let markerNotice = "";
+  let locationNotice = "";
+  const update = () => render(composeStatusText(markerNotice, locationNotice));
+  return {
+    setMarkerNotice(text) {
+      markerNotice = text;
+      update();
+    },
+    setLocationNotice(text) {
+      locationNotice = text;
+      update();
+    },
+  };
+}
+
+// 위치 오류 콜백은 권한 거부뿐 아니라 시간 초과·위치 확인 불가에도 불린다.
+// 권한을 허용한 사용자에게 "권한이 없어"를 보여주지 않도록 이유를 나눈다.
+// GeolocationPositionError.PERMISSION_DENIED는 표준에서 1로 정해진 상수다.
+const GEOLOCATION_PERMISSION_DENIED = 1;
+
+function locationErrorNotice(err) {
+  if (err && err.code === GEOLOCATION_PERMISSION_DENIED) {
+    return "위치 권한이 없어 현재 화면 기준으로 표시합니다.";
+  }
+  return "현재 위치를 확인하지 못해 현재 화면 기준으로 표시합니다.";
+}
+
 // 브라우저에서는 위 함수들이 그대로 전역으로 쓰이고, Node(테스트)에서는 require로 불러온다.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
@@ -218,5 +248,7 @@ if (typeof module !== "undefined" && module.exports) {
     floorLabel,
     buildPopup,
     composeStatusText,
+    createStatusNotices,
+    locationErrorNotice,
   };
 }

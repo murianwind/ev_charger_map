@@ -10,7 +10,7 @@ import types
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from pytest_bdd import parsers, then, when
+from pytest_bdd import given, parsers, then, when
 
 from support import REPO_ROOT
 
@@ -134,3 +134,39 @@ def filter_by_hours(js_case, hours, when):
 @then(parsers.re(r"필터 결과는 '(?P<expected>true|false)'이다"))
 def filter_result(js_case, expected):
     assert js_case.result is (expected == "true")
+
+
+@given(parsers.re(r'상태줄에 위치 안내 "(?P<notice>.*)"가 떠 있다'))
+def status_with_location_notice(js_case, notice):
+    # 상태줄 동작을 순서대로 쌓아 두고, 확인 단계에서 한 번에 Node로 돌린다.
+    js_case.steps = [f"bar.setLocationNotice({json.dumps(notice)})"]
+
+
+@when("화면을 다시 그려 마커 안내를 비우면")
+def rerender_clears_marker_notice(js_case):
+    js_case.steps.append('bar.setMarkerNotice("")')
+
+
+@when("위치를 받아 위치 안내를 비우면")
+def location_received(js_case):
+    js_case.steps.append('bar.setLocationNotice("")')
+
+
+@then(parsers.re(r'상태줄은 "(?P<expected>.*)"이다'))
+def status_bar_text(js_case, expected):
+    steps = "; ".join(js_case.steps)
+    expression = (
+        "(() => { let text = null; const bar = core.createStatusNotices((t) => { text = t; }); "
+        f"{steps}; return text; }})()"
+    )
+    assert _run_js(expression) == expected
+
+
+@when(parsers.parse("위치 오류 코드 {code:d}의 안내 문구를 만들면"))
+def make_location_error_notice(js_case, code):
+    js_case.result = _run_js(f"core.locationErrorNotice({{ code: {code} }})")
+
+
+@then(parsers.re(r"위치 안내 문구는 '(?P<expected>.*)'이다"))
+def location_error_notice_result(js_case, expected):
+    assert js_case.result == expected
