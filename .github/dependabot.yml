@@ -1,0 +1,9 @@
+# 의존성 갱신 알림. 매주 새 버전을 확인해 PR로 올리고, 올라온 PR은 CI가 통과해야 머지한다.
+# 옵션 설명: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  # 워크플로(.github/workflows)에서 쓰는 액션의 새 버전을 올린다.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
