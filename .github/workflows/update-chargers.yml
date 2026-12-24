@@ -61,7 +61,7 @@ jobs:
       # 갱신이 먼저 돌아 push하고 나면 dispatch 시점 커밋은 이미 옛것이라
       # 우리 push가 거부된다 — 그걸 막는다.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 

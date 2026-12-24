@@ -31,7 +31,7 @@ jobs:
       # dispatch된 시점의 커밋이 아니라 "지금" main의 최신 커밋에서 시작한다
       # (앞서 돈 지역 갱신이 push한 내용 위에서 출발해야 push가 거부되지 않는다).
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
