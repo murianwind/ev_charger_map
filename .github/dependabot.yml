@@ -3,8 +3,8 @@
 version: 2
 updates:
   # 워크플로(.github/workflows)에서 쓰는 액션의 새 버전을 올린다.
-  # 충전기·상태·테슬라 갱신 워크플로는 집 PC의 self-hosted 러너(home-pc)에서 돌고 PR의 CI(ubuntu-latest)로는 확인되지 않는다.
-  # 액션 메이저 갱신 PR은 머지 전에 러너 버전이 새 액션의 요구 조건을 맞는지 보고, 머지 뒤 갱신 워크플로를 한 번 수동 실행(Run workflow)해 확인한다.
+  # 충전기·상태 갱신 워크플로는 집 PC의 self-hosted 러너(home-pc)에서 돈다. 이 둘과 테슬라 갱신(ubuntu-latest)은 PR의 CI로 실행되지 않는다.
+  # 액션 메이저 갱신 PR은 머지 전에 집 러너 버전이 새 액션의 요구 조건에 맞는지 보고, 머지 뒤 갱신 워크플로를 수동 실행(Run workflow)해 확인한다.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
