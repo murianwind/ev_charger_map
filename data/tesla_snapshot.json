@@ -1,6 +1,6 @@
 {
  "source": "supercharge.info",
- "updatedAt": "2026-12-24T07:57:54+09:00",
+ "updatedAt": "2026-12-25T07:54:23+09:00",
  "stations": [
   {
    "statId": "TESLA-10825",
@@ -3795,6 +3795,52 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 34.686475,
    "lng": 126.89945,
+   "chargers": []
+  },
+  {
+   "statId": "TESLA-12240",
+   "statNm": "Gokseong-gun - Gajeong-ri",
+   "addr": "전남광주통합특별시 곡성군 겸면 가정리 산 96-6",
+   "addrDetail": "",
+   "location": "Gokseong Service Area",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "Y",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V4 4개) 최대 500kW",
+   "lat": 35.258697,
+   "lng": 127.15022,
+   "chargers": []
+  },
+  {
+   "statId": "TESLA-12573",
+   "statNm": "Yangyang - Naksansa-ro",
+   "addr": "강원특별자치도 양양군 강현면 전진리 11-11",
+   "addrDetail": "",
+   "location": "Inscape YangYang by Parnas",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "Y",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 8개 (V4 8개) 최대 500kW",
+   "lat": 38.121099,
+   "lng": 128.630201,
    "chargers": []
   }
  ]
