@@ -1,6 +1,6 @@
 {
  "source": "supercharge.info",
- "updatedAt": "2026-12-25T07:54:23+09:00",
+ "updatedAt": "2026-12-26T07:55:05+09:00",
  "stations": [
   {
    "statId": "TESLA-10825",
@@ -3799,7 +3799,7 @@
   },
   {
    "statId": "TESLA-12240",
-   "statNm": "Gokseong-gun - Gajeong-ri",
+   "statNm": "곡성휴게소(순천방향) 수퍼차저",
    "addr": "전남광주통합특별시 곡성군 겸면 가정리 산 96-6",
    "addrDetail": "",
    "location": "Gokseong Service Area",
@@ -3822,7 +3822,7 @@
   },
   {
    "statId": "TESLA-12573",
-   "statNm": "Yangyang - Naksansa-ro",
+   "statNm": "양양 스위트호텔 수퍼차저",
    "addr": "강원특별자치도 양양군 강현면 전진리 11-11",
    "addrDetail": "",
    "location": "Inscape YangYang by Parnas",
