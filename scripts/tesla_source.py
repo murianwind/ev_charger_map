@@ -107,7 +107,10 @@ def fetch_tesla_superchargers(previous_stations=()):
         print(f"경고: 테슬라 슈퍼차저(supercharge.info) 조회 실패: {err}")
         return None
 
-    previous_by_id = {station.get("statId"): station for station in previous_stations}
+    # 휴업 항목에는 이름·주소가 없어 "직전 값"으로 쓸 수 없다.
+    previous_by_id = {
+        station.get("statId"): station for station in previous_stations if not station.get("closed")
+    }
     stations = []
     below_v3 = 0
     closed = []

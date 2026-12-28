@@ -241,3 +241,32 @@ def snapshot_closed(world, index):
     import tesla_snapshot
 
     assert tesla_snapshot.load_snapshot()["stations"][index]["closed"] is True
+
+
+@given(parsers.parse("이전 스냅샷의 {index:d}번은 휴업 항목이다"))
+def previous_closed(world, index):
+    import tesla_snapshot
+
+    tesla_snapshot.save_snapshot(
+        [{"statId": f"TESLA-{index}", "lat": 37.5, "lng": 127.0, "closed": True}], "2026-12-28T04:00:00+09:00"
+    )
+
+
+@given(parsers.parse("supercharge.info가 휴업 {count:d}개소만 응답한다"))
+def responds_only_closed(world, capsys, count):
+    responds_v2(world, count)
+    for site in world.tesla_sites:
+        site["status"] = "CLOSED_TEMP"
+
+
+@then(parsers.parse("휴업이 아닌 슈퍼차저가 {count:d}개소 저장된다"))
+def open_saved(world, count):
+    import tesla_snapshot
+
+    stations = tesla_snapshot.load_snapshot()["stations"]
+    assert len([s for s in stations if not s.get("closed")]) == count
+
+
+@then(parsers.parse('로그에 "{text}"가 없다'))
+def log_lacks(world, capsys, text):
+    assert text not in capsys.readouterr().out

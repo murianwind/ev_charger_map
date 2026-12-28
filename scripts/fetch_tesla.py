@@ -21,6 +21,10 @@ from tesla_source import fetch_tesla_superchargers
 MIN_KEEP_RATIO = 0.5
 
 
+def _open_only(stations):
+    return [station for station in stations if not station.get("closed")]
+
+
 def run():
     """스냅샷이 최신 상태가 되면 True, 갱신하지 못했으면 False."""
     previous = load_snapshot()
@@ -31,23 +35,26 @@ def run():
         print("슈퍼차저 조회 실패 — 기존 스냅샷을 유지합니다.")
         return False
 
-    if not stations or len(stations) < len(previous_stations) * MIN_KEEP_RATIO:
+    # 휴업·폐쇄 항목(위치만 있음)은 개소 수 판단과 목록 확인 알림에서 뺀다.
+    open_before = _open_only(previous_stations)
+    open_now = _open_only(stations)
+    if not open_now or len(open_now) < len(open_before) * MIN_KEEP_RATIO:
         print(
-            f"경고: 슈퍼차저가 {len(previous_stations)}개소에서 {len(stations)}개소로 줄었습니다. "
+            f"경고: 슈퍼차저가 {len(open_before)}개소에서 {len(open_now)}개소로 줄었습니다. "
             "이상 응답으로 판단해 기존 스냅샷을 유지합니다."
         )
         return False
 
-    unreviewed = unreviewed_site_ids(stations, load_official())
+    unreviewed = unreviewed_site_ids(open_now, load_official())
     if unreviewed:
         print(f"테슬라 목록 확인 필요: {', '.join(unreviewed)}")
 
     if stations == previous_stations:
-        print(f"슈퍼차저 {len(stations)}개소 — 변경 없음.")
+        print(f"슈퍼차저 {len(open_now)}개소 — 변경 없음.")
         return True
 
     save_snapshot(stations, now_kst_iso())
-    print(f"슈퍼차저 {len(stations)}개소 저장 → {SNAPSHOT_PATH}")
+    print(f"슈퍼차저 {len(open_now)}개소 저장 → {SNAPSHOT_PATH}")
     return True
 
 
