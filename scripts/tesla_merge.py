@@ -3,9 +3,9 @@
 - 정부 API에서 운영기관이 테슬라코리아인 충전소는 지도에서 빼고 따로 보관한
   뒤(data/gov_tesla.json), 같은 곳의 주차 유무료·위치·층을 슈퍼차저에 넣는다.
 - V3 미만인 슈퍼차저는 뺀다. 다만 정부 데이터가 250kW 이상이면 보여준다.
-- 테슬라 웹페이지 목록(data/tesla_official.json)은 영어 이름을 한글로 바꾸고
-  확인이 필요한 사이트를 알려주는 데만 쓴다. 자동으로 받아올 수 없어(403)
-  사람이 브라우저로 열어 갱신한다.
+- 테슬라 웹페이지 목록(data/tesla_official.json)은 영어 이름을 한글로 바꾸고,
+  supercharge.info에 아직 없는 곳을 목록 정보로 표시한다(올라오면 그쪽을 쓴다).
+  자동으로 받아올 수 없어(403) 브라우저로 열어 갱신한다.
 """
 import json
 import math
@@ -90,11 +90,43 @@ def _match(sites, gov, manual):
     return matched
 
 
-def unmatched_gov(sites, gov, matches):
+def _list_only_sites(sites, official_stations):
+    """테슬라 목록에는 있고 supercharge.info에는 아직 없는 곳. 버전을 알 수 없어
+    v3는 None이다."""
+    return [
+        {
+            "statId": f"TESLA-LIST-{o['lat']:.5f}-{o['lng']:.5f}",
+            "statNm": _with_suffix(o["name"]),
+            "addr": o.get("addr", ""),
+            "addrDetail": "",
+            "location": "",
+            "useTime": "",
+            "hours": {"kind": "unknown"},
+            "busiNm": "테슬라",
+            "busiCall": "",
+            "parkingFree": "",
+            "limitYn": "N",
+            "limitDetail": "",
+            "floorType": "",
+            "floorNum": "",
+            "isTesla": True,
+            "teslaSummary": "충전기 정보 확인 전",
+            "lat": o["lat"],
+            "lng": o["lng"],
+            "chargers": [],
+            "v3": None,
+        }
+        for o in official_stations
+        if all(_distance_m(o, site) > NAME_DISTANCE_M for site in sites)
+    ]
+
+
+def unmatched_gov(sites, gov, matches, official):
     """어느 슈퍼차저에도 이어지지 않은 정부 충전소("statId 이름"). 대응표에 빈 값으로
     둔 곳(잇지 않기)과 no_site에 적은 곳(지금은 슈퍼차저가 없어 알림만 끄기)은 뺀다.
     no_site에 적은 곳은 나중에 가까운 슈퍼차저가 생기면 자동으로 이어진다."""
     manual = matches.get("matches", {})
+    sites = sites + _list_only_sites(sites, official.get("stations", []))
     used = {id(station) for station in _match(sites, gov, manual).values()}
     return [
         f"{gov_id} {station.get('statNm', '')}"
@@ -121,6 +153,7 @@ def _with_suffix(name):
 def merge(sites, gov, matches, official):
     """지도에 올릴 슈퍼차저 station 목록을 만든다. 입력은 바꾸지 않는다."""
     official_stations = official.get("stations", [])
+    sites = sites + _list_only_sites(sites, official_stations)
     matched = _match(sites, gov, matches.get("matches", {}))
     names = matches.get("names", {})
     merged = []
@@ -128,9 +161,14 @@ def merge(sites, gov, matches, official):
         station = matched.get(site["statId"])
         result = dict(site)
         # v3 표시가 없는 예전 스냅샷은 V3 이상만 담고 있었다.
-        if not result.pop("v3", True):
-            if station is None or _max_kw(station) < MIN_KW_WITHOUT_V3:
+        # None은 목록에만 있어 버전을 모르는 곳 — 정부 데이터가 250kW 미만이라고
+        # 할 때만 뺀다.
+        version = result.pop("v3", True)
+        if not version:
+            too_slow = station is not None and _max_kw(station) < MIN_KW_WITHOUT_V3
+            if too_slow or (version is False and station is None):
                 continue
+        if not version and station is not None:
             result["teslaSummary"] = f"충전기 {len(station['chargers'])}개 최대 {_max_kw(station):.0f}kW"
 
         official_name = _official_name(site, official_stations)

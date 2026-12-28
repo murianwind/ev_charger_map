@@ -153,7 +153,7 @@ def no_site(world, gov_id):
 @when("짝이 없는 충전소를 찾으면")
 def find_unmatched(world):
     state = _state(world)
-    world.unmatched = tesla_merge.unmatched_gov(state["sites"], state["gov"], {"matches": state["matches"], "no_site": state["no_site"]})
+    world.unmatched = tesla_merge.unmatched_gov(state["sites"], state["gov"], {"matches": state["matches"], "no_site": state["no_site"]}, {"stations": state["official"]})
 
 
 @given(parsers.parse('대응표가 "{gov_id}"을 ""에 잇는다'))
@@ -206,3 +206,10 @@ def two_pairs(world):
 @then("각 슈퍼차저는 가까운 충전소의 주차를 하나씩 받는다")
 def each_gets_own(world):
     assert [s["parkingFree"] for s in world.merged] == ["Y", "N"]
+
+
+@then(parsers.re(r'목록 충전소 "(?P<name>.+)"의 주차는 "(?P<parking>.*)"이고 요약은 "(?P<summary>.+)"이다'))
+def list_only_station(world, name, parking, summary):
+    found = next(s for s in world.merged if s["statNm"] == name)
+    assert found["statId"].startswith("TESLA-LIST-")
+    assert (found["parkingFree"], found["teslaSummary"], found["isTesla"]) == (parking, summary, True)
