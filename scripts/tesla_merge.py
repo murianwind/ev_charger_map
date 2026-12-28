@@ -92,13 +92,14 @@ def _match(sites, gov, manual):
 
 def unmatched_gov(sites, gov, matches):
     """어느 슈퍼차저에도 이어지지 않은 정부 충전소("statId 이름"). 대응표에 빈 값으로
-    둔 곳은 일부러 잇지 않은 것이라 뺀다."""
+    둔 곳(잇지 않기)과 no_site에 적은 곳(지금은 슈퍼차저가 없어 알림만 끄기)은 뺀다.
+    no_site에 적은 곳은 나중에 가까운 슈퍼차저가 생기면 자동으로 이어진다."""
     manual = matches.get("matches", {})
     used = {id(station) for station in _match(sites, gov, manual).values()}
     return [
         f"{gov_id} {station.get('statNm', '')}"
         for gov_id, station in sorted(gov.items())
-        if id(station) not in used and manual.get(gov_id) != ""
+        if id(station) not in used and manual.get(gov_id) != "" and gov_id not in matches.get("no_site", [])
     ]
 
 

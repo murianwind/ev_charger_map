@@ -17,7 +17,7 @@ def _north(meters):
 
 def _state(world):
     if not hasattr(world, "merge"):
-        world.merge = {"sites": [], "gov": {}, "matches": {}, "official": []}
+        world.merge = {"sites": [], "gov": {}, "matches": {}, "official": [], "no_site": []}
     return world.merge
 
 
@@ -62,7 +62,7 @@ def official_entry(world, meters, name):
 def do_merge(world):
     state = _state(world)
     world.merged = tesla_merge.merge(
-        state["sites"], state["gov"], {"matches": state["matches"]}, {"stations": state["official"]}
+        state["sites"], state["gov"], {"matches": state["matches"], "no_site": state["no_site"]}, {"stations": state["official"]}
     )
 
 
@@ -145,10 +145,15 @@ def log_has(world, capsys, text):
     assert text in capsys.readouterr().out
 
 
+@given(parsers.parse('"{gov_id}"은 짝이 될 슈퍼차저가 없다고 적어 두었다'))
+def no_site(world, gov_id):
+    _state(world)["no_site"].append(gov_id)
+
+
 @when("짝이 없는 충전소를 찾으면")
 def find_unmatched(world):
     state = _state(world)
-    world.unmatched = tesla_merge.unmatched_gov(state["sites"], state["gov"], {"matches": state["matches"]})
+    world.unmatched = tesla_merge.unmatched_gov(state["sites"], state["gov"], {"matches": state["matches"], "no_site": state["no_site"]})
 
 
 @given(parsers.parse('대응표가 "{gov_id}"을 ""에 잇는다'))
