@@ -1,6 +1,6 @@
 {
  "source": "supercharge.info",
- "updatedAt": "2026-12-26T07:55:05+09:00",
+ "updatedAt": "2026-12-29T05:47:04+09:00",
  "stations": [
   {
    "statId": "TESLA-10825",
@@ -14,7 +14,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -23,7 +23,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 325kW",
    "lat": 36.320066,
    "lng": 127.070771,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10826",
@@ -37,7 +38,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -46,7 +47,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 325kW",
    "lat": 36.351948,
    "lng": 127.068932,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10828",
@@ -60,7 +62,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -69,7 +71,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 325kW",
    "lat": 36.571868,
    "lng": 127.112998,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10827",
@@ -83,7 +86,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -92,7 +95,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 325kW",
    "lat": 36.568583,
    "lng": 127.114253,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10835",
@@ -106,7 +110,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -115,7 +119,8 @@
    "teslaSummary": "충전기 9개 (V4 9개) 최대 250kW",
    "lat": 37.383192,
    "lng": 126.854965,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10834",
@@ -129,7 +134,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -138,7 +143,8 @@
    "teslaSummary": "충전기 4개 (V4 4개) 최대 250kW",
    "lat": 37.384386,
    "lng": 126.856749,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-8065",
@@ -152,7 +158,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -161,7 +167,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.192775,
    "lng": 127.046176,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10830",
@@ -175,7 +182,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -184,7 +191,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 325kW",
    "lat": 37.609702,
    "lng": 128.463859,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-8560",
@@ -198,7 +206,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -207,7 +215,32 @@
    "teslaSummary": "충전기 4개 (V4 4개) 최대 250kW",
    "lat": 36.990721,
    "lng": 129.404196,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-8556",
+   "statNm": "안산 중앙 수퍼차저",
+   "addr": "경기 안산시 단원구 고잔동 723",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 8개 (기타 8개) 최대 250kW",
+   "lat": 37.315449,
+   "lng": 126.838271,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-11260",
@@ -221,7 +254,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -230,7 +263,8 @@
    "teslaSummary": "충전기 6개 (V4 6개) 최대 250kW",
    "lat": 35.185961,
    "lng": 128.830887,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-11330",
@@ -244,7 +278,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -253,7 +287,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 250kW",
    "lat": 35.816881,
    "lng": 129.203768,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3594",
@@ -267,7 +302,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -276,7 +311,8 @@
    "teslaSummary": "충전기 8개 (V3 4개, V4 4개) 최대 250kW",
    "lat": 37.200809,
    "lng": 127.097418,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-11524",
@@ -290,7 +326,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -299,7 +335,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 306kW",
    "lat": 34.886559,
    "lng": 128.416615,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-11526",
@@ -313,7 +350,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -322,7 +359,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 250kW",
    "lat": 37.559616,
    "lng": 126.835982,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-11528",
@@ -336,7 +374,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -345,7 +383,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 500kW",
    "lat": 37.242566,
    "lng": 127.390255,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-11527",
@@ -359,7 +398,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -368,7 +407,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 500kW",
    "lat": 37.2415,
    "lng": 127.391,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-11453",
@@ -382,7 +422,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -391,7 +431,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 250kW",
    "lat": 37.6985,
    "lng": 126.6837,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7829",
@@ -405,7 +446,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -414,7 +455,32 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.266222,
    "lng": 126.999965,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-2029",
+   "statNm": "군산 샛별주유소 수퍼차저",
+   "addr": "전북특별자치도 군산시 대야면 접산리 521-30",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 8개 (V2 8개) 최대 120kW",
+   "lat": 35.937086,
+   "lng": 126.855631,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-4395",
@@ -428,7 +494,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -437,7 +503,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 36.988973,
    "lng": 127.265732,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4146",
@@ -451,7 +518,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -460,7 +527,32 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.22269,
    "lng": 128.68126,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-1116",
+   "statNm": "천안 소노벨 수퍼차저",
+   "addr": "충남 천안시 동남구 성남면 용원리 715",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 6개 (V2 6개) 최대 120kW",
+   "lat": 36.755229,
+   "lng": 127.224454,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-3946",
@@ -474,7 +566,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -483,7 +575,32 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.654083,
    "lng": 128.749412,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-2215",
+   "statNm": "당진 커피란워시데이 수퍼차저",
+   "addr": "충남 당진시 송악읍 가학리 590-3",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 36.909503,
+   "lng": 126.69407466,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-3778",
@@ -497,7 +614,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -506,7 +623,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.293423,
    "lng": 127.070231,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3947",
@@ -520,7 +638,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -529,7 +647,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.072695,
    "lng": 128.191443,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4145",
@@ -543,7 +662,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -552,7 +671,8 @@
    "teslaSummary": "충전기 12개 (V3 12개) 최대 250kW",
    "lat": 36.059093,
    "lng": 129.320555,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4142",
@@ -566,7 +686,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -575,7 +695,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.66529,
    "lng": 127.4993,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6242",
@@ -589,7 +710,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -598,7 +719,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.685276,
    "lng": 128.757475,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6109",
@@ -612,7 +734,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -621,7 +743,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 36.591222,
    "lng": 128.631771,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5940",
@@ -635,7 +758,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -644,7 +767,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.514178,
    "lng": 129.102874,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4114",
@@ -658,7 +782,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -667,7 +791,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.28668,
    "lng": 127.055814,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6058",
@@ -681,7 +806,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -690,7 +815,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.941454,
    "lng": 126.810368,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4144",
@@ -704,7 +830,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -713,7 +839,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 35.80698,
    "lng": 127.11566,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6057",
@@ -727,7 +854,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -736,7 +863,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.498202,
    "lng": 126.860354,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-1418",
@@ -750,7 +878,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -759,7 +887,8 @@
    "teslaSummary": "충전기 7개 (V2 4개, V3 3개) 최대 250kW",
    "lat": 38.180856,
    "lng": 128.611593,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6934",
@@ -773,7 +902,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -782,7 +911,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.179905,
    "lng": 128.447073,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4397",
@@ -796,7 +926,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -805,7 +935,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.511499,
    "lng": 127.098247,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6552",
@@ -819,7 +950,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -828,7 +959,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.099323,
    "lng": 129.022323,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5051",
@@ -842,7 +974,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -851,7 +983,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.5026,
    "lng": 126.775,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4394",
@@ -865,7 +998,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -874,7 +1007,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.850434,
    "lng": 129.277112,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5019",
@@ -888,7 +1022,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -897,7 +1031,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 38.0053,
    "lng": 128.289,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5628",
@@ -911,7 +1046,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -920,7 +1055,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 34.807314,
    "lng": 126.425745,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6405",
@@ -934,7 +1070,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -943,7 +1079,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 35.989006,
    "lng": 127.118677,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5761",
@@ -957,7 +1094,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -966,7 +1103,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.695857,
    "lng": 128.892696,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5726",
@@ -980,7 +1118,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -989,7 +1127,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 38.316114,
    "lng": 128.531046,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5739",
@@ -1003,7 +1142,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1012,7 +1151,8 @@
    "teslaSummary": "충전기 11개 (V3 11개) 최대 250kW",
    "lat": 37.66556,
    "lng": 126.754793,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5763",
@@ -1026,7 +1166,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1035,7 +1175,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.429414,
    "lng": 129.183007,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5753",
@@ -1049,7 +1190,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1058,7 +1199,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.506953,
    "lng": 127.065521,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3864",
@@ -1072,7 +1214,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1081,7 +1223,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.586685,
    "lng": 128.322039,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-12161",
@@ -1095,7 +1238,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1104,7 +1247,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 250kW",
    "lat": 37.631667,
    "lng": 126.849732,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-12162",
@@ -1118,7 +1262,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1127,7 +1271,8 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 250kW",
    "lat": 37.63117,
    "lng": 126.851863,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-9310",
@@ -1141,7 +1286,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1150,7 +1295,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 35.277662,
    "lng": 128.714763,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-9309",
@@ -1164,7 +1310,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1173,7 +1319,8 @@
    "teslaSummary": "충전기 10개 (V3 10개) 최대 250kW",
    "lat": 36.37512,
    "lng": 127.391838,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-9308",
@@ -1187,7 +1334,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1196,7 +1343,8 @@
    "teslaSummary": "충전기 8개 (V4 4개, 기타 4개) 최대 250kW",
    "lat": 38.191518,
    "lng": 128.591151,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10010",
@@ -1210,7 +1358,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1219,7 +1367,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 36.79848,
    "lng": 127.101534,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10008",
@@ -1233,7 +1382,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1242,7 +1391,8 @@
    "teslaSummary": "충전기 4개 (V3 4개) 최대 250kW",
    "lat": 36.312761,
    "lng": 127.318712,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10046",
@@ -1256,7 +1406,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1265,7 +1415,8 @@
    "teslaSummary": "충전기 3개 (V4 3개) 최대 250kW",
    "lat": 37.700836,
    "lng": 127.543466,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-10045",
@@ -1279,7 +1430,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1288,7 +1439,8 @@
    "teslaSummary": "충전기 3개 (V4 3개) 최대 250kW",
    "lat": 37.702704,
    "lng": 127.546767,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5754",
@@ -1302,7 +1454,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1311,7 +1463,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.245632,
    "lng": 127.062206,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7146",
@@ -1325,7 +1478,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1334,7 +1487,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.429588,
    "lng": 126.636677,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6502",
@@ -1348,7 +1502,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1357,7 +1511,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.571692,
    "lng": 126.983398,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4335",
@@ -1371,7 +1526,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1380,7 +1535,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.4838519,
    "lng": 126.930193,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-8555",
@@ -1394,7 +1550,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1403,7 +1559,8 @@
    "teslaSummary": "충전기 4개 (V3 4개) 최대 250kW",
    "lat": 37.597782,
    "lng": 127.089543,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7963",
@@ -1417,7 +1574,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1426,7 +1583,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.54427,
    "lng": 127.05426,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3793",
@@ -1440,7 +1598,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1449,7 +1607,56 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.39301,
    "lng": 126.96228,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-2224",
+   "statNm": "부산 남구 IFC 수퍼차저",
+   "addr": "부산광역시 남구 전포대로 133",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 35.148279,
+   "lng": 129.065439,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-2503",
+   "statNm": "연제 테슬라센터 수퍼차저",
+   "addr": "부산광역시 연제구 좌수영로 290",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 35.188372,
+   "lng": 129.110238,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-3928",
@@ -1463,7 +1670,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1472,7 +1679,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.645455,
    "lng": 126.63037,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4348",
@@ -1486,7 +1694,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1495,7 +1703,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.403372,
    "lng": 127.22335,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3355",
@@ -1509,7 +1718,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1518,7 +1727,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.13485,
    "lng": 126.895718,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3703",
@@ -1532,7 +1742,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1541,7 +1751,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.470798,
    "lng": 126.665855,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3356",
@@ -1555,7 +1766,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1564,7 +1775,32 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.9422,
    "lng": 127.43131,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-2013",
+   "statNm": "논산 라온빌리지 수퍼차저",
+   "addr": "충청남도 논산시 연무읍 동안로1113번길 36",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 36.12882428,
+   "lng": 127.12962019,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-3903",
@@ -1578,7 +1814,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1587,7 +1823,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.053481,
    "lng": 127.08031,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3475",
@@ -1601,7 +1838,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1610,7 +1847,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.503216,
    "lng": 127.04162,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3630",
@@ -1624,7 +1862,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1633,7 +1871,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.66375,
    "lng": 127.00871,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3462",
@@ -1647,7 +1886,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1656,7 +1895,32 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.47984,
    "lng": 126.8953,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-2233",
+   "statNm": "강남N타워 수퍼차저",
+   "addr": "서울특별시 강남구 테헤란로 129",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 37.499873,
+   "lng": 127.032354,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-3500",
@@ -1670,7 +1934,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1679,7 +1943,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.48406,
    "lng": 127.01732,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3477",
@@ -1693,7 +1958,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1702,7 +1967,56 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.5604,
    "lng": 127.0386,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-1132",
+   "statNm": "원주 오크밸리 수퍼차저",
+   "addr": "강원특별자치도 원주시 지정면 월송리 1061-11",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 6개 (V2 6개) 최대 120kW",
+   "lat": 37.435072,
+   "lng": 127.818718,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-1553",
+   "statNm": "수원 롯데몰 수퍼차저",
+   "addr": "경기도 수원시 권선구 세화로 134",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 37.264011,
+   "lng": 126.996636,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-6021",
@@ -1716,7 +2030,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1725,7 +2039,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.108823,
    "lng": 128.345332,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6123",
@@ -1739,7 +2054,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1748,7 +2063,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.603892,
    "lng": 126.822075,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6100",
@@ -1762,7 +2078,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1771,7 +2087,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.196185,
    "lng": 127.446084,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3948",
@@ -1785,7 +2102,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1794,7 +2111,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 38.054626,
    "lng": 128.660877,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4105",
@@ -1808,7 +2126,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1817,7 +2135,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 36.500458,
    "lng": 127.256765,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4305",
@@ -1831,7 +2150,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1840,7 +2159,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.519982,
    "lng": 127.018977,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6090",
@@ -1854,7 +2174,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1863,7 +2183,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.489749,
    "lng": 127.029875,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-1196",
@@ -1877,7 +2198,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1886,7 +2207,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 35.160676,
    "lng": 129.163823,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4104",
@@ -1900,7 +2222,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1909,7 +2231,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.306315,
    "lng": 126.900404,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3332",
@@ -1923,7 +2246,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1932,7 +2255,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.0016,
    "lng": 127.83573,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3476",
@@ -1946,7 +2270,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1955,7 +2279,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.9229,
    "lng": 128.63571,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4143",
@@ -1969,7 +2294,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -1978,7 +2303,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 35.82726,
    "lng": 128.62369,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3627",
@@ -1992,7 +2318,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2001,7 +2327,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.375635,
    "lng": 127.00947,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6131",
@@ -2015,7 +2342,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2024,7 +2351,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.977367,
    "lng": 127.487175,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4334",
@@ -2038,7 +2366,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2047,7 +2375,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.216576,
    "lng": 126.849241,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7211",
@@ -2061,7 +2390,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2070,7 +2399,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.15985,
    "lng": 126.881908,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3725",
@@ -2084,7 +2414,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2093,7 +2423,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.41917204,
    "lng": 126.88211751,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6079",
@@ -2107,7 +2438,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2116,7 +2447,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.568233,
    "lng": 127.196853,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6081",
@@ -2130,7 +2462,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2139,7 +2471,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.218821,
    "lng": 127.054524,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5765",
@@ -2153,7 +2486,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2162,7 +2495,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.440553,
    "lng": 126.457492,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-1804",
@@ -2176,7 +2510,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2185,7 +2519,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 35.1802627,
    "lng": 128.1397201,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6881",
@@ -2199,7 +2534,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2208,7 +2543,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.653969,
    "lng": 127.319334,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6155",
@@ -2222,7 +2558,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2231,7 +2567,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.384052,
    "lng": 127.123452,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-1459",
@@ -2245,7 +2582,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2254,7 +2591,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.403642,
    "lng": 127.109051,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4115",
@@ -2268,7 +2606,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2277,7 +2615,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.395597,
    "lng": 127.112063,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6080",
@@ -2291,7 +2630,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2300,7 +2639,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.385942,
    "lng": 127.12055,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3813",
@@ -2314,7 +2654,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2323,7 +2663,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.579635,
    "lng": 127.046048,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6853",
@@ -2337,7 +2678,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2346,7 +2687,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.567746,
    "lng": 127.160203,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4346",
@@ -2360,7 +2702,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2369,7 +2711,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.637192,
    "lng": 127.023378,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3699",
@@ -2383,7 +2726,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2392,7 +2735,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.513534,
    "lng": 127.106174,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6281",
@@ -2406,7 +2750,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2415,7 +2759,8 @@
    "teslaSummary": "충전기 12개 (V3 12개) 최대 250kW",
    "lat": 37.532075,
    "lng": 126.961448,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3497",
@@ -2429,7 +2774,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2438,7 +2783,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 34.96316,
    "lng": 127.52554,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7366",
@@ -2452,7 +2798,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2461,7 +2807,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.345633,
    "lng": 127.927647,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7212",
@@ -2475,7 +2822,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2484,7 +2831,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.230118,
    "lng": 127.297972,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7228",
@@ -2498,7 +2846,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2507,7 +2855,8 @@
    "teslaSummary": "충전기 12개 (V3 12개) 최대 250kW",
    "lat": 36.615622,
    "lng": 127.421102,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7229",
@@ -2521,7 +2870,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2530,7 +2879,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 38.157992,
    "lng": 128.609508,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7656",
@@ -2544,7 +2894,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2553,7 +2903,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 35.230549,
    "lng": 128.841514,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7361",
@@ -2567,7 +2918,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2576,7 +2927,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.377561,
    "lng": 127.105285,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7695",
@@ -2590,7 +2942,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2599,7 +2951,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 35.820671,
    "lng": 129.213713,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7619",
@@ -2613,7 +2966,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2622,7 +2975,8 @@
    "teslaSummary": "충전기 4개 (V3 4개) 최대 250kW",
    "lat": 37.512593,
    "lng": 126.647902,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5052",
@@ -2636,7 +2990,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2645,7 +2999,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.1696,
    "lng": 129.1312,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6392",
@@ -2659,7 +3014,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2668,7 +3023,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.106825,
    "lng": 128.966344,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5049",
@@ -2682,7 +3038,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2691,7 +3047,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.2197,
    "lng": 129.083,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5814",
@@ -2705,7 +3062,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2714,7 +3071,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 36.841476,
    "lng": 127.151105,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5054",
@@ -2728,7 +3086,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2737,7 +3095,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.961,
    "lng": 127.8998,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5762",
@@ -2751,7 +3110,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2760,7 +3119,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.79266,
    "lng": 128.918971,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6583",
@@ -2774,7 +3134,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2783,7 +3143,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.617667,
    "lng": 126.498967,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5050",
@@ -2797,7 +3158,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2806,7 +3167,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.6327,
    "lng": 126.8647,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5738",
@@ -2820,7 +3182,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2829,7 +3191,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.371582,
    "lng": 126.94568,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5048",
@@ -2843,7 +3206,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2852,7 +3215,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.6333,
    "lng": 127.1159,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5914",
@@ -2866,7 +3230,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2875,7 +3239,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.415567,
    "lng": 126.882563,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6394",
@@ -2889,7 +3254,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2898,7 +3263,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.193989,
    "lng": 127.100422,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5764",
@@ -2912,7 +3278,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2921,7 +3287,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.439944,
    "lng": 126.456153,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7435",
@@ -2935,7 +3302,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2944,7 +3311,8 @@
    "teslaSummary": "충전기 4개 (V3 4개) 최대 250kW",
    "lat": 35.841904,
    "lng": 127.173897,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5751",
@@ -2958,7 +3326,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2967,7 +3335,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.727181,
    "lng": 126.7836,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7655",
@@ -2981,7 +3350,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -2990,7 +3359,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 36.990885,
    "lng": 127.085787,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5806",
@@ -3004,7 +3374,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3013,7 +3383,8 @@
    "teslaSummary": "충전기 3개 (V3 3개) 최대 250kW",
    "lat": 37.395436,
    "lng": 127.110314,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5047",
@@ -3027,7 +3398,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3036,7 +3407,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.478,
    "lng": 126.8872,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5752",
@@ -3050,7 +3422,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3059,7 +3431,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.578525,
    "lng": 126.894257,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5490",
@@ -3073,7 +3446,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3082,7 +3455,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.544332,
    "lng": 127.04416,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5053",
@@ -3096,7 +3470,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3105,7 +3479,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 38.2081,
    "lng": 128.5265,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-7396",
@@ -3119,7 +3494,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3128,7 +3503,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.700357,
    "lng": 127.056056,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6621",
@@ -3142,7 +3518,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3151,7 +3527,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.577132,
    "lng": 129.357187,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6629",
@@ -3165,7 +3542,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3174,7 +3551,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.275137,
    "lng": 127.212324,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-9109",
@@ -3188,7 +3566,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3197,7 +3575,8 @@
    "teslaSummary": "충전기 9개 (V3 9개) 최대 250kW",
    "lat": 37.517491,
    "lng": 127.033655,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3949",
@@ -3211,7 +3590,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3220,7 +3599,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.532636,
    "lng": 126.641587,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-1396",
@@ -3234,7 +3614,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3243,7 +3623,56 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.80534,
    "lng": 128.904599,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-2226",
+   "statNm": "하남 스타필드 수퍼차저",
+   "addr": "경기도 하남시 미사대로 750",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 6개 (V2 6개) 최대 120kW",
+   "lat": 37.545551,
+   "lng": 127.223682,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-2122",
+   "statNm": "Seongnam - Ori",
+   "addr": "경기도 성남시 분당구 탄천상로151번길 20",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 6개 (V2 6개) 최대 120kW",
+   "lat": 37.340546,
+   "lng": 127.106848,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-3885",
@@ -3257,7 +3686,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3266,7 +3695,176 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 34.72179,
    "lng": 127.69945,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-1154",
+   "statNm": "대구 수퍼차저",
+   "addr": "대구광역시 북구 엑스코로 10",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 6개 (V2 6개) 최대 120kW",
+   "lat": 35.907022,
+   "lng": 128.613115,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-1115",
+   "statNm": "파르나스몰 수퍼차저",
+   "addr": "서울특별시 강남구 테헤란로 521",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 5개 (V2 5개) 최대 120kW",
+   "lat": 37.509215,
+   "lng": 127.06079,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-1327",
+   "statNm": "홀리데이인광주 수퍼차저",
+   "addr": "전남광주통합특별시 서구 마륵동 586-1",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 6개 (V2 6개) 최대 115kW",
+   "lat": 35.147921,
+   "lng": 126.837407,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-1328",
+   "statNm": "롯데월드몰 수퍼차저",
+   "addr": "서울특별시 송파구 올림픽로 300",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 6개 (V2 6개) 최대 120kW",
+   "lat": 37.513395,
+   "lng": 127.102238,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-1440",
+   "statNm": "서귀포 롯데호텔 수퍼차저",
+   "addr": "제주특별자치도 서귀포시 색달동 2812-4",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 12개 (V2 12개) 최대 120kW",
+   "lat": 33.249844,
+   "lng": 126.409044,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-1528",
+   "statNm": "고양 소노캄호텔 수퍼차저",
+   "addr": "경기도 고양시 일산동구 태극로 20",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 37.661945,
+   "lng": 126.750771,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-1460",
+   "statNm": "용산 그랜드하얏트 수퍼차저",
+   "addr": "서울특별시 용산구 소월로 322",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 37.539341,
+   "lng": 126.997137,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-1806",
@@ -3280,7 +3878,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3289,7 +3887,8 @@
    "teslaSummary": "충전기 12개 (V2 6개, V3 6개) 최대 250kW",
    "lat": 36.515931,
    "lng": 128.1634319,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-1911",
@@ -3303,7 +3902,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3312,7 +3911,80 @@
    "teslaSummary": "충전기 12개 (V2 6개, V3 6개) 최대 250kW",
    "lat": 36.423696,
    "lng": 127.419877,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-2020",
+   "statNm": "함양 타이어프로 수퍼차저",
+   "addr": "경남 함양군 함양읍 백천리 1718",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 6개 (V2 6개) 최대 120kW",
+   "lat": 35.524635,
+   "lng": 127.75314,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-2101",
+   "statNm": "압구정 안다즈 수퍼차저",
+   "addr": "서울특별시 강남구 논현로 854",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 37.52541809,
+   "lng": 127.02887026,
+   "chargers": [],
+   "v3": false
+  },
+  {
+   "statId": "TESLA-2216",
+   "statNm": "Seoul - Gimpo Airport",
+   "addr": "서울특별시 강서구 하늘길 38",
+   "addrDetail": "",
+   "location": "",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V2 4개) 최대 120kW",
+   "lat": 37.563265,
+   "lng": 126.803108,
+   "chargers": [],
+   "v3": false
   },
   {
    "statId": "TESLA-3283",
@@ -3326,7 +3998,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3335,7 +4007,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.629688,
    "lng": 126.791093,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3284",
@@ -3349,7 +4022,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3358,7 +4031,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.240451,
    "lng": 127.613829,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3285",
@@ -3372,7 +4046,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3381,7 +4055,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.225032,
    "lng": 127.123109,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3729",
@@ -3395,7 +4070,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3404,7 +4079,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.3959939,
    "lng": 126.663656,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3745",
@@ -3418,7 +4094,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3427,7 +4103,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 33.492611,
    "lng": 126.5071,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5938",
@@ -3441,7 +4118,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3450,7 +4127,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.292913,
    "lng": 127.659963,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5507",
@@ -3464,7 +4142,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3473,7 +4151,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.15525,
    "lng": 128.280846,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4291",
@@ -3487,7 +4166,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3496,7 +4175,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 34.961728,
    "lng": 127.565446,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5055",
@@ -3510,7 +4190,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3519,7 +4199,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.03,
    "lng": 127.9039,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-1153",
@@ -3533,7 +4214,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3542,7 +4223,8 @@
    "teslaSummary": "충전기 4개 (V3 4개) 최대 250kW",
    "lat": 37.52526,
    "lng": 126.925714,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-2222",
@@ -3556,7 +4238,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3565,7 +4247,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 37.378678,
    "lng": 126.662796,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-3886",
@@ -3579,7 +4262,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3588,7 +4271,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 36.34078,
    "lng": 127.389478,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4396",
@@ -3602,7 +4286,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3611,7 +4295,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.863274,
    "lng": 127.748106,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4347",
@@ -3625,7 +4310,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3634,7 +4319,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.529396,
    "lng": 126.924755,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5573",
@@ -3648,7 +4334,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3657,7 +4343,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.63068,
    "lng": 127.303884,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6449",
@@ -3671,7 +4358,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3680,7 +4367,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.132783,
    "lng": 128.098612,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5574",
@@ -3694,7 +4382,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3703,7 +4391,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 36.468663,
    "lng": 127.267814,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5508",
@@ -3717,7 +4406,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3726,7 +4415,8 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 35.32755,
    "lng": 129.011743,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-4564",
@@ -3740,7 +4430,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3749,7 +4439,8 @@
    "teslaSummary": "충전기 12개 (V3 12개) 최대 250kW",
    "lat": 35.19304,
    "lng": 129.21153,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-5980",
@@ -3763,7 +4454,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3772,7 +4463,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 36.985529,
    "lng": 127.583869,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-6672",
@@ -3786,7 +4478,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3795,7 +4487,8 @@
    "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
    "lat": 34.686475,
    "lng": 126.89945,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-12240",
@@ -3809,7 +4502,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3818,7 +4511,8 @@
    "teslaSummary": "충전기 4개 (V4 4개) 최대 500kW",
    "lat": 35.258697,
    "lng": 127.15022,
-   "chargers": []
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-12573",
@@ -3832,7 +4526,7 @@
    },
    "busiNm": "테슬라",
    "busiCall": "",
-   "parkingFree": "Y",
+   "parkingFree": "",
    "limitYn": "N",
    "limitDetail": "",
    "floorType": "",
@@ -3841,7 +4535,32 @@
    "teslaSummary": "충전기 8개 (V4 8개) 최대 500kW",
    "lat": 38.121099,
    "lng": 128.630201,
-   "chargers": []
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-1130",
+   "lat": 37.570693,
+   "lng": 126.981511,
+   "closed": true
+  },
+  {
+   "statId": "TESLA-6167",
+   "lat": 35.171962,
+   "lng": 129.128564,
+   "closed": true
+  },
+  {
+   "statId": "TESLA-2223",
+   "lat": 35.219392,
+   "lng": 128.988331,
+   "closed": true
+  },
+  {
+   "statId": "TESLA-2225",
+   "lat": 37.686451,
+   "lng": 127.49363,
+   "closed": true
   }
  ]
 }
