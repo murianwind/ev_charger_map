@@ -213,3 +213,9 @@ def list_only_station(world, name, parking, summary):
     found = next(s for s in world.merged if s["statNm"] == name)
     assert found["statId"].startswith("TESLA-LIST-")
     assert (found["parkingFree"], found["teslaSummary"], found["isTesla"]) == (parking, summary, True)
+
+
+@given("버전 표시가 없는 예전 스냅샷의 슈퍼차저가 있다")
+def old_snapshot_site(world):
+    _site(world, "강남 수퍼차저", True)
+    del _state(world)["sites"][-1]["v3"]

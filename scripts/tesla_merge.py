@@ -92,7 +92,10 @@ def _match(sites, gov, manual):
 
 def _list_only_sites(sites, official_stations):
     """테슬라 목록에는 있고 supercharge.info에는 아직 없는 곳. 버전을 알 수 없어
-    v3는 None이다."""
+    v3는 None이다. V3 미만 사이트를 담지 않던 예전 스냅샷(v3 표시 없음)으로는
+    "없는 곳"을 가릴 수 없어 아무것도 만들지 않는다."""
+    if not any("v3" in site for site in sites):
+        return []
     return [
         {
             "statId": f"TESLA-LIST-{o['lat']:.5f}-{o['lng']:.5f}",
