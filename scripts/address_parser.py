@@ -23,9 +23,13 @@ import re
 #      위함. 이건 오탐 위험이 있어서 1·2가 하나도 안 잡혔을 때만 쓰고,
 #      제일 먼저 나오는 지점만 쓴다(뒤쪽 시설명 안에도 이 패턴에 걸리는
 #      숫자가 또 있을 수 있어서).
+# "을지로3가"처럼 숫자와 "가"가 붙어 동 이름이 되는 자리에서는 자르지 않는다(2·3번).
+# "로"/"동"에 붙은 한 자리 숫자 + "가"는 뒤에 무엇이 오든 동 이름이고, 그 밖에는
+# "가" 뒤가 한글이 아닐 때만 동 이름으로 본다("152가람빌딩"은 계속 나눈다).
+_NOT_DONG_GA = r"(?!(?<=[로동])[1-9]가|\d+가(?![가-힣]))"
 _LOT_NUMBER_PATTERN = re.compile(r"\d+-\d+")
-_ROAD_NUMBER_PATTERN = re.compile(r"(?:로|길)\s*\d+(?:-\d+)?")
-_BARE_NUMBER_GLUED_PATTERN = re.compile(r"(?<!제)\d+(?=\s*[가-힣])")
+_ROAD_NUMBER_PATTERN = re.compile(r"(?:로|길)\s*" + _NOT_DONG_GA + r"\d+(?:-\d+)?")
+_BARE_NUMBER_GLUED_PATTERN = re.compile(r"(?<!제)" + _NOT_DONG_GA + r"\d+(?=\s*[가-힣])")
 _TRAILING_PAREN_PATTERN = re.compile(r"\s*\(([^()]*)\)\s*$")
 
 

@@ -492,6 +492,16 @@ def station_included(world):
     assert world.result is True
 
 
+@when(parsers.re(r'원본 주소 "(?P<addr>.*)"를 주소와 시설명으로 나누면'))
+def split_address(world, addr):
+    world.result = address_parser.split_addr_and_location(addr)
+
+
+@then(parsers.re(r'나눈 주소는 "(?P<address>.*)"이고 시설명은 "(?P<location>.*)"이다'))
+def split_address_result(world, address, location):
+    assert world.result == (address, location)
+
+
 @when(parsers.re(r'주소 "(?P<addr>.*)"와 좌표 (?P<lat>[\d.]+), (?P<lng>[\d.]+)가 맞는지 확인하면'))
 def check_coordinates(world, addr, lat, lng):
     world.result = address_parser.coordinates_plausible(addr, float(lat), float(lng))

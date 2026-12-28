@@ -18,14 +18,22 @@ MAP_CORE_JS = REPO_ROOT / "docs" / "map-core.js"
 KST = timezone(timedelta(hours=9))
 
 
-def _run_js(expression):
-    """map-core.js를 core로 불러 expression을 계산하고 JSON으로 돌려받는다."""
+RUN_PAGE_JS = REPO_ROOT / "tests" / "fakes" / "run_page.js"
+
+
+def _node():
     node = shutil.which("node")
     if node is None:
         # CI에서 Node가 사라졌는데 조용히 건너뛰면 화면 함수 검증이 통째로 빠진다.
         if os.environ.get("CI"):
             pytest.fail("CI에 Node.js가 없습니다")
         pytest.skip("Node.js가 없어 화면 함수 시나리오를 건너뜁니다")
+    return node
+
+
+def _run_js(expression):
+    """map-core.js를 core로 불러 expression을 계산하고 JSON으로 돌려받는다."""
+    node = _node()
     code = f"const core = require({json.dumps(str(MAP_CORE_JS))});\n"
     code += f"console.log(JSON.stringify({expression}));"
     out = subprocess.run([node, "-e", code], capture_output=True, text=True, check=True, timeout=30).stdout
@@ -170,3 +178,28 @@ def make_location_error_notice(js_case, code):
 @then(parsers.re(r"위치 안내 문구는 '(?P<expected>.*)'이다"))
 def location_error_notice_result(js_case, expected):
     assert js_case.result == expected
+
+
+_GEOLOCATION_MODES = {"응답하지 않으면": "silent", "거부하면": "denied", "허용하면": "granted"}
+
+
+@when(parsers.re(r"지도 화면을 열고 위치 권한 창에 (?P<answer>응답하지 않으면|거부하면|허용하면)"))
+def open_map_page(js_case, answer):
+    out = subprocess.run(
+        [_node(), str(RUN_PAGE_JS), str(REPO_ROOT / "docs"), _GEOLOCATION_MODES[answer]],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    ).stdout
+    js_case.result = json.loads(out)
+
+
+@then(parsers.parse("지도에 마커 {count:d}개가 보인다"))
+def markers_shown(js_case, count):
+    assert js_case.result["markers"] == count
+
+
+@then(parsers.re(r'지도 상태줄은 "(?P<expected>.*)"이다'))
+def page_status_text(js_case, expected):
+    assert js_case.result["status"] == expected

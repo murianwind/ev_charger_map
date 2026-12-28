@@ -25,6 +25,13 @@ _TIME_RANGE = re.compile(_TIME + r"\s*(?:[-~]|부터)\s*(?:익일\s*)?" + _TIME)
 _WEEKDAY_WORDS = ("평일", "주중")
 _WEEKEND_WORDS = ("주말", "토요일", "일요일", "공휴일")
 _WEEKEND_EXCLUDED_WORDS = ("제외", "미운영", "미개방")
+# "주말 및 공휴일 제외", "토요일, 일요일은 미운영"처럼 제외 단어 바로 앞에 이어진 요일 나열.
+_DAY_WORD = r"(?:" + "|".join(_WEEKEND_WORDS) + r")"
+_DAY_SEPARATOR = r"(?:\s|[,·/ㆍ.&+]|및|과|와|은|는)*"
+_EXCLUDED_DAYS_PATTERN = re.compile(
+    r"((?:" + _DAY_WORD + _DAY_SEPARATOR + r")+)"
+    r"(?:" + "|".join(_WEEKEND_EXCLUDED_WORDS) + r")(?!\s*없)"
+)
 # "주중/주말 : 24시간"처럼 요일 구분 없이 병기된 경우 -> 평일 전용이 아니라 매일 적용.
 _SAME_ALL_WEEK_PATTERN = re.compile(r"주중\s*/\s*주말")
 
@@ -76,6 +83,15 @@ def _side_of_24h(text):
     return "weekday" if last_weekday > last_weekend else "weekend"
 
 
+def _excludes_whole_weekend(text):
+    """토·일을 모두 뺀다는 문구인지 본다. 공휴일이나 토·일 중 하루만 뺀 것은
+    평일 전용으로 표현할 수 없으므로 해당하지 않는다."""
+    return any(
+        "주말" in days or ("토요일" in days and "일요일" in days)
+        for days in _EXCLUDED_DAYS_PATTERN.findall(text)
+    )
+
+
 def parse_use_time(text):
     """useTime 원본 텍스트를 구조화된 dict로 변환한다."""
     text = (text or "").strip()
@@ -99,6 +115,8 @@ def parse_use_time(text):
             if side == "weekday":
                 return {"kind": "weekday_weekend", "start": 0, "end": 0, "weekendStart": start, "weekendEnd": end}
             return {"kind": "unknown"}
+        if not ranges and _excludes_whole_weekend(text):
+            return {"kind": "weekday_only", "start": 0, "end": 0}  # start==end는 종일
         return {"kind": "always"}
 
     if _SAME_ALL_WEEK_PATTERN.search(text):

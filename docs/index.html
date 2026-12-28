@@ -946,6 +946,10 @@ async function loadData() {
     dataLoaded = true;
     renderLastUpdated(geojson.meta);
 
+    // 위치 권한 창에 답이 없으면 성공·실패 콜백이 모두 불리지 않으므로(timeout은
+    // 권한 응답 대기에 적용되지 않는다) 마커를 먼저 그리고 위치를 요청한다.
+    // renderVisible이 상태줄을 다시 쓰면서 로딩 문구도 지워진다.
+    renderVisible();
     requestLocation();
   } catch (err) {
     console.error(err);
