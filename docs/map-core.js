@@ -134,6 +134,16 @@ function fullAddress(addr, addrDetail) {
   return `${addr}${fragment[0]}`;
 }
 
+// 팝업·검색 목록·검색어가 함께 쓰는 주소. 수퍼차저의 주소는 테슬라 쪽 값이고
+// 상세 주소는 정부 데이터라 출처가 달라 잇지 않는다.
+function displayAddress(props) {
+  return props.isTesla ? props.addr : fullAddress(props.addr, props.addrDetail);
+}
+
+function searchText(props) {
+  return `${props.statNm} ${displayAddress(props)} ${props.location}`;
+}
+
 // 상세 주소(addrDetail)와 위치(location)는 둘 다 API 원본이라 같은 말이 겹쳐
 // 들어오기도 한다. 그대로 이어붙이면 "바다쏭 카페 카페 주차장"처럼 보인다.
 function joinLocation(addrDetail, location) {
@@ -156,7 +166,7 @@ function buildPopup(props) {
   // 그대로라 "지하1층" 같은 짧은 정보뿐 아니라 "청주시 평생학습관"처럼
   // 시설명 전체가 들어있는 경우도 많다. 그래서 addrDetail을 주소 줄에
   // 붙이지 않고, location(우리가 추출한 시설명)과 같은 줄로 보낸다.
-  const addrLine = textOrDash(fullAddress(props.addr, props.addrDetail));
+  const addrLine = textOrDash(displayAddress(props));
 
   const locationText = joinLocation(props.addrDetail, props.location);
   const locationLine = locationText ? `<div class="location">${textOrDash(locationText)}</div>` : "";
@@ -278,6 +288,8 @@ if (typeof module !== "undefined" && module.exports) {
     escapeHtml,
     textOrDash,
     floorLabel,
+    displayAddress,
+    searchText,
     buildPopup,
     composeStatusText,
     createStatusNotices,
