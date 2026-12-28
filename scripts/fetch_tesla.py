@@ -13,6 +13,7 @@ fetch_chargers.py가 스냅샷을 읽어서 한다. 정부 API가 필요 없어�
 import sys
 
 from kst_time import now_kst_iso
+from tesla_merge import load_official, unreviewed_site_ids
 from tesla_snapshot import SNAPSHOT_PATH, load_snapshot, save_snapshot
 from tesla_source import fetch_tesla_superchargers
 
@@ -36,6 +37,10 @@ def run():
             "이상 응답으로 판단해 기존 스냅샷을 유지합니다."
         )
         return False
+
+    unreviewed = unreviewed_site_ids(stations, load_official())
+    if unreviewed:
+        print(f"테슬라 목록 확인 필요: {', '.join(unreviewed)}")
 
     if stations == previous_stations:
         print(f"슈퍼차저 {len(stations)}개소 — 변경 없음.")

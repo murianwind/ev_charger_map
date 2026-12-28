@@ -77,9 +77,9 @@ def fetch_tesla_superchargers(previous_stations=()):
     조회에 실패하면 None을 반환한다 — 빈 리스트("한국에 슈퍼차저가 없다")와
     구분해야 호출부가 기존 목록을 지울지 말지 판단할 수 있다.
 
-    한국환경공단 API에는 테슬라(busiId=TE) 데이터가 실질적으로 없어서
-    (실측 결과 전국 0건) 이 별도 소스로 보강한다. 정부 API 일일 한도와
-    무관한 외부 무료 API라 매일 갱신해도 부담이 없다.
+    슈퍼차저의 기준 데이터다. 환경공단 API의 테슬라코리아 충전소는 여기에
+    합친다(tesla_merge). 정부 API 일일 한도와 무관한 외부 무료 API라 매일
+    갱신해도 부담이 없다.
 
     이 API는 실시간 사용 가능 여부를 제공하지 않아서, 개별 커넥터 상태를
     지어내지 않고 "충전기 N개 (V3 N개) 최대 250kW" 형태의 요약 텍스트
@@ -98,8 +98,8 @@ def fetch_tesla_superchargers(previous_stations=()):
     스냅샷)의 같은 statId에 있던 이름과 주소를 그대로 둔다 — 일시 장애로
     한글 이름·주소가 영문으로 덮어써지지 않게 하기 위함이다.
 
-    V2 전용(또는 버전 구분이 없어 확인 불가한) 슈퍼차저는 제외한다 — V3 이상만
-    보여달라는 요청에 따른 것이다.
+    V2 전용(또는 버전 구분이 없는) 슈퍼차저도 "v3": False로 담는다 — 정부 데이터가
+    250kW 이상이면 지도에 올리기 때문이다(tesla_merge).
     """
     try:
         sites = fetch_json(SUPERCHARGE_INFO_URL, timeout_sec=SUPERCHARGE_INFO_TIMEOUT_SEC, compressed=True)
@@ -109,7 +109,7 @@ def fetch_tesla_superchargers(previous_stations=()):
 
     previous_by_id = {station.get("statId"): station for station in previous_stations}
     stations = []
-    skipped_below_v3 = 0
+    below_v3 = 0
     kakao_answered_count = 0
     for site in sites:
         addr = site.get("address") or {}
@@ -126,12 +126,11 @@ def fetch_tesla_superchargers(previous_stations=()):
 
         stalls = site.get("stalls") or {}
 
-        # V3 미만(V2 전용 등)은 지도에서 뺀다. v3/v4 스톨이 하나도 없으면
-        # 제외한다 — 구버전만 있거나, stalls에 버전 구분이 아예 없어서
-        # V3 이상인지 확인이 안 되는 경우 둘 다 안전하게 걸러낸다.
-        if not (stalls.get("v3") or stalls.get("v4")):
-            skipped_below_v3 += 1
-            continue
+        # V3 이상인지 표시만 해 둔다. 지도에 올릴지는 정부 데이터의 출력까지 보고
+        # tesla_merge가 정한다.
+        is_v3 = bool(stalls.get("v3") or stalls.get("v4"))
+        if not is_v3:
+            below_v3 += 1
 
         total_stalls = site.get("stallCount") or sum(
             v for k, v in stalls.items() if k in STALL_VERSION_LABELS
@@ -181,7 +180,7 @@ def fetch_tesla_superchargers(previous_stations=()):
                 "hours": parse_use_time(display_use_time),
                 "busiNm": "테슬라",
                 "busiCall": "",
-                "parkingFree": "Y",
+                "parkingFree": "",
                 "limitYn": "N",
                 "limitDetail": "",
                 "floorType": "",
@@ -191,6 +190,7 @@ def fetch_tesla_superchargers(previous_stations=()):
                 "lat": lat,
                 "lng": lng,
                 "chargers": [],
+                "v3": is_v3,
             }
         )
 
@@ -201,5 +201,5 @@ def fetch_tesla_superchargers(previous_stations=()):
         print("경고: 카카오 좌표→주소 변환이 전부 실패했습니다 — 슈퍼차저 조회를 실패로 처리합니다.")
         return None
 
-    print(f"[supercharge.info] 한국 내 운영중 슈퍼차저 {len(stations)}개소 (V3 미만 제외: {skipped_below_v3}건)")
+    print(f"[supercharge.info] 한국 내 운영중 슈퍼차저 {len(stations)}개소 (그중 V3 미만: {below_v3}곳)")
     return stations

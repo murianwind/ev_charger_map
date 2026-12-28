@@ -82,3 +82,4 @@ jobs:
           "chore: charger data refresh"
           "python scripts/fetch_chargers.py"
           docs/data/chargers.geojson
+          data/gov_tesla.json

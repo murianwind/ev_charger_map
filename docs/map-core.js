@@ -33,7 +33,8 @@ function stationMatchesTypeFilter(feature, activeTypes) {
 function stationMatchesParkingFilter(feature, showPaidParking) {
   if (showPaidParking) return true;
   const props = feature.properties;
-  if (props.isTesla) return true; // 테슬라는 parkingFree 개념이 없음(정보 자체가 없음)
+  // 슈퍼차저는 주차 정보가 없는 곳이 많아, 유료로 확인된 곳만 숨긴다.
+  if (props.isTesla) return props.parkingFree !== "N";
   return props.parkingFree === "Y";
 }
 
@@ -142,6 +143,11 @@ function buildPopup(props) {
   const closeBtn = `<button type="button" class="popup-close" onclick="closePopup()">✕</button>`;
 
   if (props.isTesla) {
+    const parking = props.parkingFree === "Y" ? "무료" : props.parkingFree === "N" ? "유료" : "";
+    const teslaParking = [
+      parking ? `<div class="field"><span class="k">주차료</span><span class="v">${parking}</span></div>` : "",
+      props.floorType ? `<div class="field"><span class="k">지상/지하</span><span class="v">${floorLabel(props)}</span></div>` : "",
+    ].join("");
     // supercharge.info는 실시간 사용 가능 여부를 제공하지 않아서,
     // 개별 커넥터 상태를 지어내지 않고 요약 정보만 보여준다.
     return `
@@ -152,6 +158,7 @@ function buildPopup(props) {
         <div class="addr">${addrLine}</div>
         ${locationLine}
         <div class="field"><span class="k">이용시간</span><span class="v">${textOrDash(props.useTime)}</span></div>
+        ${teslaParking}
         <div class="note">충전기 상태 정보 미제공</div>
         <div class="field"><span class="k">${textOrDash(props.teslaSummary)}</span></div>
       </div>`;
