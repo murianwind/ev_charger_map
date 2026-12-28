@@ -25,6 +25,7 @@ pytest_plugins = [
     "steps_filter_rules",
     "steps_frontend",
     "steps_repo_policy",
+    "steps_tesla_merge",
 ]
 
 import address_parser  # noqa: E402
@@ -37,6 +38,7 @@ import http_client  # noqa: E402
 import kakao_geocoder  # noqa: E402
 import operating_hours  # noqa: E402
 import quota_cooldown  # noqa: E402
+import tesla_merge  # noqa: E402
 import tesla_snapshot  # noqa: E402
 import tesla_source  # noqa: E402
 from support import GATEWAY_ERROR, REGIONS, gov_item, page  # noqa: E402
@@ -85,6 +87,8 @@ def world(tmp_path, monkeypatch):
     world = World()
     monkeypatch.setattr(geojson_store, "GEOJSON_PATH", str(tmp_path / "chargers.geojson"))
     monkeypatch.setattr(tesla_snapshot, "SNAPSHOT_PATH", str(tmp_path / "tesla_snapshot.json"))
+    for attr in ("GOV_PATH", "MATCHES_PATH", "OFFICIAL_PATH"):
+        monkeypatch.setattr(tesla_merge, attr, str(tmp_path / f"{attr}.json"))
     monkeypatch.setattr(quota_cooldown, "COOLDOWN_FILE", str(tmp_path / "cooldown"))
     monkeypatch.setattr(gov_charger_api, "fetch_json", world.gov_api)
     monkeypatch.setattr(gov_charger_api.time, "sleep", lambda _sec: None)

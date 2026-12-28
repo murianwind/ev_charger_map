@@ -20,6 +20,7 @@ scripts/
 ├── gov_charger_api.py   # 환경공단 API 전용: 페이지네이션, 필터, 지역(zcode) 요일별 그룹
 ├── tesla_source.py      # supercharge.info 전용: 테슬라 슈퍼차저 조회
 ├── tesla_snapshot.py    # data/tesla_snapshot.json(마지막 성공 슈퍼차저 목록) 읽기/쓰기
+├── tesla_merge.py       # 슈퍼차저에 정부 API(테슬라코리아)·테슬라 웹페이지 목록 합치기
 ├── geojson_store.py     # chargers.geojson 읽기/쓰기, 지역별 부분 교체 병합, 재시도 대기 기록
 ├── fetch_chargers.py    # 일일 진입점 — 담당 지역(+재시도 대기 지역) 갱신, 슈퍼차저 스냅샷 반영
 ├── fetch_status.py      # 델타 진입점 — 최근 상태 변경분만 갱신
@@ -36,6 +37,18 @@ tests/
 ├── support.py           # 가짜 curl 실행기, 임시 git 저장소 등 공용 도구
 └── fakes/              # 테스트용 가짜 curl(호출 인자·표준입력 기록), git(pull 실패 흉내) — PATH 앞에 끼움
 ```
+
+## 슈퍼차저 데이터
+
+- **기준**: `supercharge.info` (존재, 좌표, 버전, 충전기 수, 출력). 매일 자동 갱신.
+- **정부 API 보완**: 운영기관이 `테슬라코리아`인 충전소는 지도에서 빼고, 같은 곳의
+  주차 유무료·위치·층을 슈퍼차저에 넣습니다. V3 미만이라도 정부 데이터가 250kW
+  이상이면 표시합니다. 좌표가 어긋난 곳은 `data/tesla_matches.json`에서 잇습니다.
+- **테슬라 웹페이지 목록** (`data/tesla_official.json`): 영어 이름의 한글화와 점검용.
+  테슬라가 자동 요청을 거부해서(403) 브라우저로 열어 갱신합니다. 새 사이트가
+  생기면 `fetch_tesla.py` 로그에 `테슬라 목록 확인 필요`가 남습니다.
+- 유료로 확인된 슈퍼차저는 `유료주차 포함`을 켤 때만 보이고, 정보가 없으면
+  무료로 봅니다.
 
 테스트 실행: `pip install -r requirements-dev.txt && python -m pytest tests`
 (화면 함수 시나리오는 Node.js로 `docs/map-core.js`를 직접 불러 검증하므로 Node.js가 필요합니다. 없으면 건너뛰고, CI에서는 실패로 처리합니다.)

@@ -203,3 +203,26 @@ def markers_shown(js_case, count):
 @then(parsers.re(r'지도 상태줄은 "(?P<expected>.*)"이다'))
 def page_status_text(js_case, expected):
     assert js_case.result["status"] == expected
+
+
+@when(parsers.re(r"주차가 '(?P<parking>.*?)\s*'인 슈퍼차저를 유료주차 포함 '(?P<include>.+?)\s*'으로 거르면"))
+def filter_tesla_parking(js_case, parking, include):
+    feature = {"properties": {"isTesla": True, "parkingFree": parking.strip()}}
+    show = "true" if include.strip() == "켬" else "false"
+    js_case.result = _run_js(f"core.stationMatchesParkingFilter({json.dumps(feature)}, {show})")
+
+
+@then(parsers.re(r"거른 결과는 '(?P<expected>.+?)\s*'이다"))
+def filter_result(js_case, expected):
+    assert js_case.result is (expected.strip() == "true")
+
+
+@when("주차가 'N'이고 지하 2층인 슈퍼차저의 팝업을 만들면")
+def tesla_popup(js_case):
+    props = {"isTesla": True, "statNm": "테스트", "parkingFree": "N", "floorType": "B", "floorNum": "2", "chargers": []}
+    js_case.result = _run_js(f"core.buildPopup({json.dumps(props)})")
+
+
+@then("팝업에 '유료'와 '지하 2층'이 있다")
+def tesla_popup_has(js_case):
+    assert "유료" in js_case.result and "지하 2층" in js_case.result
