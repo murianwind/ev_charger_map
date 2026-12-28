@@ -40,7 +40,14 @@ from geojson_store import (
 )
 from gov_charger_api import ALL_ZCODES, DAY_ZCODE_GROUPS, ZCODE_NAMES, fetch_region
 from kst_time import KST, now_kst_iso
-from tesla_merge import absorb_gov_tesla, load_matches, load_official, merge
+from tesla_merge import (
+    GOV_TESLA_OPERATOR,
+    absorb_gov_tesla,
+    load_matches,
+    load_official,
+    merge,
+    unmatched_gov,
+)
 from tesla_snapshot import load_snapshot
 
 
@@ -108,9 +115,11 @@ def apply_region_result(geojson, result, now):
         # 지역(zcode)별로 "실제로 언제 갱신됐는지"를 누적 기록한다 —
         # 프론트엔드가 지역별 상세를 보여주는 데 쓴다(이번에 안 건드린
         # 지역은 그대로 유지됨).
-        region_updates[zcode] = {"name": name, "time": now, "count": len(stations)}
+        # 테슬라코리아 충전소는 지도에서 빠지므로(tesla_merge) 개소 수에서 뺀다.
+        shown = sum(1 for s in stations if s.get("busiNm") != GOV_TESLA_OPERATOR)
+        region_updates[zcode] = {"name": name, "time": now, "count": shown}
         updated.append(zcode)
-        station_count += len(stations)
+        station_count += shown
 
     clear_pending(geojson, updated)
     mark_pending(geojson, failed, now)
@@ -134,7 +143,11 @@ def merge_tesla_snapshot(geojson, refreshed_zcodes=()):
     if not snapshot or not snapshot.get("stations"):
         print("슈퍼차저 스냅샷이 없어 지도의 슈퍼차저를 그대로 둡니다.")
         return None
-    stations = merge(snapshot["stations"], gov, load_matches(), load_official())
+    matches = load_matches()
+    unmatched = unmatched_gov(snapshot["stations"], gov, matches)
+    if unmatched:
+        print(f"슈퍼차저와 짝이 없는 테슬라코리아 충전소(data/tesla_matches.json 확인): {', '.join(unmatched)}")
+    stations = merge(snapshot["stations"], gov, matches, load_official())
     replace_tesla(geojson, stations)
     geojson.setdefault("meta", {})["lastTeslaUpdate"] = {
         "time": snapshot.get("updatedAt"),

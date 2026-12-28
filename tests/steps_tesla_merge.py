@@ -3,8 +3,10 @@ import json
 
 from pytest_bdd import given, parsers, then, when
 
+import fetch_chargers
 import geojson_store
 import tesla_merge
+from support import REGIONS, gov_item, page
 
 BASE_LAT, BASE_LNG = 37.5, 127.0
 
@@ -141,3 +143,61 @@ def reviewed_sites(world, capsys, stat_id):
 @then(parsers.parse('로그에 "{text}"이 있다'))
 def log_has(world, capsys, text):
     assert text in capsys.readouterr().out
+
+
+@when("짝이 없는 충전소를 찾으면")
+def find_unmatched(world):
+    state = _state(world)
+    world.unmatched = tesla_merge.unmatched_gov(state["sites"], state["gov"], {"matches": state["matches"]})
+
+
+@given(parsers.parse('대응표가 "{gov_id}"을 ""에 잇는다'))
+def block_match(world, gov_id):
+    _state(world)["matches"][gov_id] = ""
+
+
+@then(parsers.re(r'짝이 없는 충전소는 "(?P<expected>.*)"이다'))
+def unmatched_is(world, expected):
+    assert ", ".join(world.unmatched) == expected
+
+
+@given(parsers.parse("정부 API가 {region}은 {count:d}개소를 응답하고 그중 {tesla:d}개소는 테슬라코리아다"))
+def gov_with_tesla(world, region, count, tesla):
+    items = [gov_item(region, i) for i in range(count)]
+    for item in items[:tesla]:
+        item["busiNm"] = "테슬라코리아"
+    world.gov_api.region_plans[REGIONS[region][0]] = lambda page_no, _call: page(
+        items if page_no == 1 else [], count
+    )
+
+
+@then(parsers.parse("{region}의 지역별 개소 수는 {count:d}다"))
+def region_count(world, region, count):
+    updates = geojson_store.load_geojson()["meta"]["regionUpdates"]
+    assert updates[REGIONS[region][0]]["count"] == count
+
+
+@given(parsers.parse('보관 목록에 {region}의 테슬라코리아 충전소 "{stat_id}"이 있다'))
+def cached_gov(world, region, stat_id):
+    zcode, _addr, lat, lng = REGIONS[region]
+    with open(tesla_merge.GOV_PATH, "w", encoding="utf-8") as f:
+        json.dump({"stations": {stat_id: {"statId": stat_id, "zcode": zcode, "lat": lat, "lng": lng, "chargers": []}}}, f)
+
+
+@when("부산을 갱신하지 않고 슈퍼차저를 합치면")
+def merge_without_refresh(world):
+    fetch_chargers.merge_tesla_snapshot(geojson_store.load_geojson(), [])
+
+
+@given("120m 간격의 V3 슈퍼차저 2곳과 그 곁의 테슬라코리아 충전소 2곳이 있다")
+def two_pairs(world):
+    state = _state(world)
+    for site_id, gov_id, parking, meters in (("TESLA-1", "TE1", "Y", 0), ("TESLA-2", "TE2", "N", 120)):
+        state["sites"].append({"statId": site_id, "statNm": "강남", "lat": _north(meters), "lng": BASE_LNG, "v3": True})
+        state["gov"][gov_id] = {"statNm": gov_id, "lat": _north(meters + 20), "lng": BASE_LNG,
+                                "parkingFree": parking, "chargers": []}
+
+
+@then("각 슈퍼차저는 가까운 충전소의 주차를 하나씩 받는다")
+def each_gets_own(world):
+    assert [s["parkingFree"] for s in world.merged] == ["Y", "N"]

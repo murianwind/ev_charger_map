@@ -90,6 +90,18 @@ def _match(sites, gov, manual):
     return matched
 
 
+def unmatched_gov(sites, gov, matches):
+    """어느 슈퍼차저에도 이어지지 않은 정부 충전소("statId 이름"). 대응표에 빈 값으로
+    둔 곳은 일부러 잇지 않은 것이라 뺀다."""
+    manual = matches.get("matches", {})
+    used = {id(station) for station in _match(sites, gov, manual).values()}
+    return [
+        f"{gov_id} {station.get('statNm', '')}"
+        for gov_id, station in sorted(gov.items())
+        if id(station) not in used and manual.get(gov_id) != ""
+    ]
+
+
 def _max_kw(station):
     values = [float(c.get("output") or 0) for c in station.get("chargers", [])]
     return max(values, default=0)
