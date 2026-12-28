@@ -119,6 +119,23 @@ function floorLabel(props) {
   return `${type} ${num}`.trim();
 }
 
+// 상세 주소(addrDetail)와 위치(location)는 둘 다 API 원본이라 같은 말이 겹쳐
+// 들어오기도 한다. 그대로 이어붙이면 "바다쏭 카페 카페 주차장"처럼 보인다.
+function joinLocation(addrDetail, location) {
+  const detail = (addrDetail || "").trim();
+  let place = (location || "").trim();
+  if (detail.includes(place)) return detail;
+  if (place.includes(detail)) return place;
+
+  // "휴게소 주차장"처럼 "<시설> 주차장" 꼴인데 시설이 상세 주소에 이미 있으면
+  // "주차장"만 덧붙인다.
+  const words = place.split(/\s+/);
+  if (words.length === 2 && words[1].endsWith("주차장") && detail.split(/\s+/).includes(words[0])) {
+    place = words[1];
+  }
+  return `${detail} ${place}`;
+}
+
 function buildPopup(props) {
   // addr는 저희가 정리한 깨끗한 주소만 담고 있지만, addrDetail은 API 원본
   // 그대로라 "지하1층" 같은 짧은 정보뿐 아니라 "청주시 평생학습관"처럼
@@ -126,14 +143,7 @@ function buildPopup(props) {
   // 붙이지 않고, location(우리가 추출한 시설명)과 같은 줄로 보낸다.
   const addrLine = textOrDash(props.addr);
 
-  // addrDetail과 location이 API 원본 그대로 완전히 같은 문자열인 경우가
-  // 많다(둘 다 그냥 "주차장"인 식). 그대로 이어붙이면 "주차장 주차장"처럼
-  // 중복되니, 정확히 같은 문자열이면 한 번만 남긴다.
-  const locationParts = [props.addrDetail, props.location]
-    .map((part) => (part || "").trim())
-    .filter(Boolean);
-  const uniqueLocationParts = [...new Set(locationParts)];
-  const locationText = uniqueLocationParts.join(" ");
+  const locationText = joinLocation(props.addrDetail, props.location);
   const locationLine = locationText ? `<div class="location">${textOrDash(locationText)}</div>` : "";
 
   const teslaBadge = props.isTesla
