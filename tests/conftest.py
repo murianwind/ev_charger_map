@@ -26,6 +26,7 @@ pytest_plugins = [
     "steps_frontend",
     "steps_repo_policy",
     "steps_tesla_merge",
+    "steps_tesla_data",
 ]
 
 import address_parser  # noqa: E402
