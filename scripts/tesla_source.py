@@ -110,18 +110,26 @@ def fetch_tesla_superchargers(previous_stations=()):
     previous_by_id = {station.get("statId"): station for station in previous_stations}
     stations = []
     below_v3 = 0
+    closed = []
     kakao_answered_count = 0
     for site in sites:
         addr = site.get("address") or {}
         country = addr.get("country") or ""
         if "korea" not in country.lower():
             continue
-        if site.get("status") != "OPEN":
+        status = site.get("status") or ""
+        if status != "OPEN" and not status.startswith("CLOSED"):
             continue
 
         gps = site.get("gps") or {}
         lat, lng = gps.get("latitude"), gps.get("longitude")
         if lat is None or lng is None:
+            continue
+
+        if status != "OPEN":
+            # 휴업·폐쇄는 지도에 올리지 않고 위치만 남긴다 — 테슬라 목록에 남아
+            # 있어도 "supercharge.info에 없는 곳"으로 다시 올리지 않기 위함이다.
+            closed.append({"statId": f"TESLA-{site.get('id')}", "lat": lat, "lng": lng, "closed": True})
             continue
 
         stalls = site.get("stalls") or {}
@@ -201,5 +209,5 @@ def fetch_tesla_superchargers(previous_stations=()):
         print("경고: 카카오 좌표→주소 변환이 전부 실패했습니다 — 슈퍼차저 조회를 실패로 처리합니다.")
         return None
 
-    print(f"[supercharge.info] 한국 내 운영중 슈퍼차저 {len(stations)}개소 (그중 V3 미만: {below_v3}곳)")
-    return stations
+    print(f"[supercharge.info] 한국 내 운영중 슈퍼차저 {len(stations)}개소 (그중 V3 미만: {below_v3}곳, 휴업·폐쇄: {len(closed)}곳)")
+    return stations + closed

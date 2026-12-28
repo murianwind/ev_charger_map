@@ -24,6 +24,7 @@ MATCH_DISTANCE_M = 150
 NAME_DISTANCE_M = 500
 MIN_KW_WITHOUT_V3 = 250
 PAID_PARKING_MARK = "주차비 있음"
+LIST_ONLY_PREFIX = "TESLA-LIST-"
 
 _HANGUL = re.compile("[가-힣]")
 
@@ -98,8 +99,8 @@ def _list_only_sites(sites, official_stations):
         return []
     return [
         {
-            "statId": f"TESLA-LIST-{o['lat']:.5f}-{o['lng']:.5f}",
-            "statNm": _with_suffix(o["name"]),
+            "statId": f"{LIST_ONLY_PREFIX}{o['lat']:.5f}-{o['lng']:.5f}",
+            "statNm": o["name"],
             "addr": o.get("addr", ""),
             "addrDetail": "",
             "location": "",
@@ -124,12 +125,18 @@ def _list_only_sites(sites, official_stations):
     ]
 
 
+def _open_and_list_only(sites, official_stations):
+    """지도에 올릴 후보. 휴업·폐쇄 사이트는 "목록에만 있는 곳"을 가릴 때만 쓴다."""
+    open_sites = [site for site in sites if not site.get("closed")]
+    return open_sites + _list_only_sites(sites, official_stations)
+
+
 def unmatched_gov(sites, gov, matches, official):
     """어느 슈퍼차저에도 이어지지 않은 정부 충전소("statId 이름"). 대응표에 빈 값으로
     둔 곳(잇지 않기)과 no_site에 적은 곳(지금은 슈퍼차저가 없어 알림만 끄기)은 뺀다.
     no_site에 적은 곳은 나중에 가까운 슈퍼차저가 생기면 자동으로 이어진다."""
     manual = matches.get("matches", {})
-    sites = sites + _list_only_sites(sites, official.get("stations", []))
+    sites = _open_and_list_only(sites, official.get("stations", []))
     used = {id(station) for station in _match(sites, gov, manual).values()}
     return [
         f"{gov_id} {station.get('statNm', '')}"
@@ -156,7 +163,7 @@ def _with_suffix(name):
 def merge(sites, gov, matches, official):
     """지도에 올릴 슈퍼차저 station 목록을 만든다. 입력은 바꾸지 않는다."""
     official_stations = official.get("stations", [])
-    sites = sites + _list_only_sites(sites, official_stations)
+    sites = _open_and_list_only(sites, official_stations)
     matched = _match(sites, gov, matches.get("matches", {}))
     names = matches.get("names", {})
     merged = []
@@ -188,6 +195,8 @@ def merge(sites, gov, matches, official):
             better = (station or {}).get("statNm") or official_name
             if better:
                 result["statNm"] = _with_suffix(better)
+        if result["statId"].startswith(LIST_ONLY_PREFIX):
+            result["statNm"] = _with_suffix(result["statNm"])
         merged.append(result)
     return merged
 

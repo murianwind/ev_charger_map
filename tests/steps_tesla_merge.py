@@ -219,3 +219,25 @@ def list_only_station(world, name, parking, summary):
 def old_snapshot_site(world):
     _site(world, "강남 수퍼차저", True)
     del _state(world)["sites"][-1]["v3"]
+
+
+@given(parsers.parse("{meters:d}m 떨어진 곳에 휴업 중인 사이트가 있다"))
+def closed_site(world, meters):
+    _state(world)["sites"].append({"statId": "TESLA-9", "lat": _north(meters), "lng": BASE_LNG, "closed": True})
+
+
+@given("supercharge.info가 한국 내 운영중 V3 이상 1개소와 휴업 1개소를 응답한다")
+def responds_with_closed(world):
+    def site(i, status):
+        return {"id": i, "name": f"Site {i}", "status": status, "address": {"country": "South Korea"},
+                "gps": {"latitude": 37.5 + i / 100, "longitude": 127.0}, "stalls": {"v3": 4},
+                "stallCount": 4, "powerKilowatt": 250}
+
+    world.tesla_sites = [site(0, "OPEN"), site(1, "CLOSED_TEMP")]
+
+
+@then(parsers.parse("스냅샷 {index:d}번은 휴업이다"))
+def snapshot_closed(world, index):
+    import tesla_snapshot
+
+    assert tesla_snapshot.load_snapshot()["stations"][index]["closed"] is True
