@@ -237,3 +237,14 @@ def popup_with_location(js_case, detail, location):
 @then(parsers.parse("주차 위치 문구는 '{text}'이다"))
 def location_text(js_case, text):
     assert f'<div class="location">{text}</div>' in js_case.result
+
+
+@when(parsers.parse("주소가 '{addr}'이고 상세 주소가 '{detail}'인 충전소의 팝업을 만들면"))
+def popup_with_addr(js_case, addr, detail):
+    props = json.dumps({"addr": addr, "addrDetail": detail, "location": "지하 주차장", "chargers": []})
+    js_case.result = _run_js(f"core.buildPopup({props})")
+
+
+@then(parsers.parse("주소 줄은 '{text}'이다"))
+def address_line(js_case, text):
+    assert f'<div class="addr">{text}</div>' in js_case.result

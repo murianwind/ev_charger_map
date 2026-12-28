@@ -120,9 +120,18 @@ function floorLabel(props) {
 }
 
 // 원본 주소가 잘려 "번길 36", "번지"처럼 도로명·지번의 끝 조각이 앞에 남은
-// 값이 있다. 주소 줄에 이미 온전한 주소가 있으므로 떼고 보여준다.
+// 값이 있다. 주차 위치 문구에서는 떼고, 주소 줄이 그 앞에서 잘렸으면
+// (fullAddress) 거기에 이어 붙인다.
 function stripAddressFragment(text) {
   return (text || "").trim().replace(/^(?:(?:번길|번안길)\s*\d+(?:-\d+)?|번지)(?=\s|$)/, "").trim();
+}
+
+// 주소 줄이 "황새울로 312"에서 끊기고 상세 주소가 "번길 36"으로 시작하면
+// 원래 주소는 "황새울로 312번길 36"이다.
+function fullAddress(addr, addrDetail) {
+  const fragment = (addrDetail || "").trim().match(/^(?:번길|번안길)\s*\d+(?:-\d+)?(?=\s|$)/);
+  if (!fragment || !/로\s*\d+$/.test(addr || "")) return addr;
+  return `${addr}${fragment[0]}`;
 }
 
 // 상세 주소(addrDetail)와 위치(location)는 둘 다 API 원본이라 같은 말이 겹쳐
@@ -147,7 +156,7 @@ function buildPopup(props) {
   // 그대로라 "지하1층" 같은 짧은 정보뿐 아니라 "청주시 평생학습관"처럼
   // 시설명 전체가 들어있는 경우도 많다. 그래서 addrDetail을 주소 줄에
   // 붙이지 않고, location(우리가 추출한 시설명)과 같은 줄로 보낸다.
-  const addrLine = textOrDash(props.addr);
+  const addrLine = textOrDash(fullAddress(props.addr, props.addrDetail));
 
   const locationText = joinLocation(props.addrDetail, props.location);
   const locationLine = locationText ? `<div class="location">${textOrDash(locationText)}</div>` : "";
