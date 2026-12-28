@@ -153,7 +153,7 @@ def no_site(world, gov_id):
 @when("짝이 없는 충전소를 찾으면")
 def find_unmatched(world):
     state = _state(world)
-    world.unmatched = tesla_merge.unmatched_gov(state["sites"], state["gov"], {"matches": state["matches"], "no_site": state["no_site"]})
+    world.unmatched = tesla_merge.unmatched_gov(state["sites"], state["gov"], {"matches": state["matches"], "no_site": state["no_site"]}, {"stations": state["official"]})
 
 
 @given(parsers.parse('대응표가 "{gov_id}"을 ""에 잇는다'))
@@ -206,3 +206,67 @@ def two_pairs(world):
 @then("각 슈퍼차저는 가까운 충전소의 주차를 하나씩 받는다")
 def each_gets_own(world):
     assert [s["parkingFree"] for s in world.merged] == ["Y", "N"]
+
+
+@then(parsers.re(r'목록 충전소 "(?P<name>.+)"의 주차는 "(?P<parking>.*)"이고 요약은 "(?P<summary>.+)"이다'))
+def list_only_station(world, name, parking, summary):
+    found = next(s for s in world.merged if s["statNm"] == name)
+    assert found["statId"].startswith("TESLA-LIST-")
+    assert (found["parkingFree"], found["teslaSummary"], found["isTesla"]) == (parking, summary, True)
+
+
+@given("버전 표시가 없는 예전 스냅샷의 슈퍼차저가 있다")
+def old_snapshot_site(world):
+    _site(world, "강남 수퍼차저", True)
+    del _state(world)["sites"][-1]["v3"]
+
+
+@given(parsers.parse("{meters:d}m 떨어진 곳에 휴업 중인 사이트가 있다"))
+def closed_site(world, meters):
+    _state(world)["sites"].append({"statId": "TESLA-9", "lat": _north(meters), "lng": BASE_LNG, "closed": True})
+
+
+@given("supercharge.info가 한국 내 운영중 V3 이상 1개소와 휴업 1개소를 응답한다")
+def responds_with_closed(world):
+    def site(i, status):
+        return {"id": i, "name": f"Site {i}", "status": status, "address": {"country": "South Korea"},
+                "gps": {"latitude": 37.5 + i / 100, "longitude": 127.0}, "stalls": {"v3": 4},
+                "stallCount": 4, "powerKilowatt": 250}
+
+    world.tesla_sites = [site(0, "OPEN"), site(1, "CLOSED_TEMP")]
+
+
+@then(parsers.parse("스냅샷 {index:d}번은 휴업이다"))
+def snapshot_closed(world, index):
+    import tesla_snapshot
+
+    assert tesla_snapshot.load_snapshot()["stations"][index]["closed"] is True
+
+
+@given(parsers.parse("이전 스냅샷의 {index:d}번은 휴업 항목이다"))
+def previous_closed(world, index):
+    import tesla_snapshot
+
+    tesla_snapshot.save_snapshot(
+        [{"statId": f"TESLA-{index}", "lat": 37.5, "lng": 127.0, "closed": True}], "2026-12-28T04:00:00+09:00"
+    )
+
+
+@given(parsers.parse("supercharge.info가 휴업 {count:d}개소만 응답한다"))
+def responds_only_closed(world, capsys, count):
+    responds_v2(world, count)
+    for site in world.tesla_sites:
+        site["status"] = "CLOSED_TEMP"
+
+
+@then(parsers.parse("휴업이 아닌 슈퍼차저가 {count:d}개소 저장된다"))
+def open_saved(world, count):
+    import tesla_snapshot
+
+    stations = tesla_snapshot.load_snapshot()["stations"]
+    assert len([s for s in stations if not s.get("closed")]) == count
+
+
+@then(parsers.parse('로그에 "{text}"가 없다'))
+def log_lacks(world, capsys, text):
+    assert text not in capsys.readouterr().out

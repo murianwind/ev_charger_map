@@ -144,10 +144,11 @@ def merge_tesla_snapshot(geojson, refreshed_zcodes=()):
         print("슈퍼차저 스냅샷이 없어 지도의 슈퍼차저를 그대로 둡니다.")
         return None
     matches = load_matches()
-    unmatched = unmatched_gov(snapshot["stations"], gov, matches)
+    official = load_official()
+    unmatched = unmatched_gov(snapshot["stations"], gov, matches, official)
     if unmatched:
         print(f"슈퍼차저와 짝이 없는 테슬라코리아 충전소(data/tesla_matches.json 확인): {', '.join(unmatched)}")
-    stations = merge(snapshot["stations"], gov, matches, load_official())
+    stations = merge(snapshot["stations"], gov, matches, official)
     replace_tesla(geojson, stations)
     geojson.setdefault("meta", {})["lastTeslaUpdate"] = {
         "time": snapshot.get("updatedAt"),
