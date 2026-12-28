@@ -3,14 +3,27 @@ import json
 import os
 import re
 
-from pytest_bdd import then, when
+from pytest_bdd import parsers, then, when
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 
 
+def _no_duplicates(pairs):
+    # json은 같은 키가 두 번 나오면 마지막 값만 남겨, 기존 연결이 조용히 사라진다.
+    keys = [key for key, _ in pairs]
+    duplicated = sorted({key for key in keys if keys.count(key) > 1})
+    if duplicated:
+        raise ValueError(f"중복 키: {duplicated}")
+    return dict(pairs)
+
+
+def _parse(text):
+    return json.loads(text, object_pairs_hook=_no_duplicates)
+
+
 def _read(name):
     with open(os.path.join(DATA_DIR, name), encoding="utf-8") as f:
-        return json.load(f)
+        return _parse(f.read())
 
 
 @when("저장소의 대응표를 읽으면")
@@ -49,3 +62,18 @@ def official_complete(world):
         or not (33 <= station.get("lat", 0) <= 39 and 124 <= station.get("lng", 0) <= 132)
     ]
     assert world.data_file["stations"] and wrong == []
+
+
+@when("같은 정부 충전소 ID가 두 줄 적힌 대응표를 점검하면")
+def check_duplicated(world):
+    text = '{"matches": {"TE000001": "TESLA-1", "TE000001": "TESLA-2"}}'
+    try:
+        _parse(text)
+        world.data_error = None
+    except ValueError as err:
+        world.data_error = str(err)
+
+
+@then(parsers.parse('중복 키 "{key}"을 알리며 실패한다'))
+def duplicated_reported(world, key):
+    assert world.data_error and key in world.data_error
