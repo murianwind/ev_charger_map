@@ -119,11 +119,17 @@ function floorLabel(props) {
   return `${type} ${num}`.trim();
 }
 
+// 원본 주소가 잘려 "번길 36", "번지"처럼 도로명·지번의 끝 조각이 앞에 남은
+// 값이 있다. 주소 줄에 이미 온전한 주소가 있으므로 떼고 보여준다.
+function stripAddressFragment(text) {
+  return (text || "").trim().replace(/^(?:(?:번길|번안길)\s*\d+(?:-\d+)?|번지)(?=\s|$)/, "").trim();
+}
+
 // 상세 주소(addrDetail)와 위치(location)는 둘 다 API 원본이라 같은 말이 겹쳐
 // 들어오기도 한다. 그대로 이어붙이면 "바다쏭 카페 카페 주차장"처럼 보인다.
 function joinLocation(addrDetail, location) {
-  const detail = (addrDetail || "").trim();
-  let place = (location || "").trim();
+  const detail = stripAddressFragment(addrDetail);
+  let place = stripAddressFragment(location);
   if (detail.includes(place)) return detail;
   if (place.includes(detail)) return place;
 
