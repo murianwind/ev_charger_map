@@ -228,7 +228,7 @@ def tesla_popup_has(js_case):
     assert "유료" in js_case.result and "지하 2층" in js_case.result
 
 
-@when(parsers.parse("상세 주소가 '{detail}'이고 위치가 '{location}'인 충전소의 팝업을 만들면"))
+@when(parsers.re(r"상세 주소가 '(?P<detail>.*)'이고 위치가 '(?P<location>.*)'인 충전소의 팝업을 만들면"))
 def popup_with_location(js_case, detail, location):
     props = json.dumps({"addrDetail": detail, "location": location, "chargers": []})
     js_case.result = _run_js(f"core.buildPopup({props})")
