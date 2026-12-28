@@ -620,7 +620,7 @@ function searchStationsByKeyword(query) {
   if (terms.length === 0) return [];
   return allFeatures.filter((f) => {
     const p = f.properties;
-    const haystack = `${p.statNm} ${p.addr} ${p.location}`.toLowerCase();
+    const haystack = searchText(p).toLowerCase();
     return terms.every((term) => haystack.includes(term));
   });
 }
@@ -725,7 +725,7 @@ function renderSearchResults(placeEntry, stationMatches) {
       html +=
         `<div class="search-result-item" data-kind="station" data-idx="${idx}">` +
         `<div class="name">${textOrDash(f.properties.statNm)}</div>` +
-        `<div class="addr">${textOrDash(f.properties.addr)}</div></div>`;
+        `<div class="addr">${textOrDash(displayAddress(f.properties))}</div></div>`;
     });
   }
 
