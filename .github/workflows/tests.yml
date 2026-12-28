@@ -2,10 +2,10 @@ name: Tests
 
 on:
   pull_request:
-    paths: ["scripts/**", "tests/**", "docs/index.html", "docs/map-core.js", ".github/**", "requirements-dev.txt"]
+    paths: ["scripts/**", "tests/**", "docs/index.html", "docs/map-core.js", ".github/**", "requirements-dev.txt", "data/tesla_matches.json", "data/tesla_official.json"]
   push:
     branches: [main]
-    paths: ["scripts/**", "tests/**", "docs/index.html", "docs/map-core.js", ".github/**", "requirements-dev.txt"]
+    paths: ["scripts/**", "tests/**", "docs/index.html", "docs/map-core.js", ".github/**", "requirements-dev.txt", "data/tesla_matches.json", "data/tesla_official.json"]
 
 permissions:
   contents: read
