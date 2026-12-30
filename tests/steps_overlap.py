@@ -216,3 +216,9 @@ def border_kind_is(border_kind, kind):
 @given('데이터에서 "워터 치악"이 먼저 온다')
 def water_first(overlap_page):
     overlap_page.features.reverse()
+
+
+@given(parsers.parse("화면에서 떨어진 곳에 충전소 {count:d}곳이 있다"))
+def far_single(overlap_page, count):
+    lng = OFFICE_LNG + 0.01
+    overlap_page.features += [_station(f"먼 충전소 {i}", lng, OFFICE_LAT) for i in range(count)]
