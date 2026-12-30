@@ -454,6 +454,7 @@ let popupOpen = false;
 // 팝업을 자동으로 닫아준다(사용자가 깜빡하고 안 닫아도 지도가 계속 멈춰있지
 // 않게).
 let openPopupLatLng = null;
+let openPopupLevel = null; // 팝업을 열 때의 확대 레벨
 
 let allFeatures = [];
 let dataLoaded = false;
@@ -512,16 +513,18 @@ function openPopupFor(marker, props) {
   infoWindow.open(map, marker);
   popupOpen = true;
   openPopupLatLng = marker.getPosition();
+  openPopupLevel = map.getLevel();
   openGroup = null;
 }
 
-// 지금 열려 있는 겹친 충전소 목록: { marker, features, openIndex, level }.
+// 지금 열려 있는 겹친 충전소 목록: { marker, features, openIndex }.
 let openGroup = null;
 
 function openGroupPopup(marker, features, openIndex) {
   popupOpen = true;
   openPopupLatLng = marker.getPosition();
-  openGroup = { marker, features, openIndex, level: map.getLevel() };
+  openPopupLevel = map.getLevel();
+  openGroup = { marker, features, openIndex };
   renderGroupPopup(0);
   // 검색으로 고른 항목이 목록 아래쪽에 있어도 바로 보이게 한다.
   const openItem = document.querySelector(".popup .group-item.open");
@@ -777,6 +780,7 @@ function goToStation(feature) {
     infoWindow.open(map);
     popupOpen = true;
     openPopupLatLng = latlng;
+    openPopupLevel = map.getLevel();
     openGroup = null;
   }
   clearSearch();
@@ -1085,8 +1089,8 @@ function initMap() {
   kakao.maps.event.addListener(map, "idle", () => {
     if (!dataLoaded) return;
     if (popupOpen) {
-      // 확대 레벨이 바뀌면 겹침 묶음이 달라지므로 목록 팝업은 닫고 다시 묶는다.
-      const regroup = openGroup && openGroup.level !== map.getLevel();
+      // 확대 레벨이 바뀌면 겹침 묶음이 달라지므로 팝업을 닫고 다시 묶는다.
+      const regroup = openPopupLevel !== map.getLevel();
       if (regroup || (openPopupLatLng && !map.getBounds().contain(openPopupLatLng))) {
         closePopup();
       }

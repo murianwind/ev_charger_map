@@ -211,3 +211,8 @@ def border_of_paid_and_closed():
 @then(parsers.parse('테두리 종류는 "{kind}"이다'))
 def border_kind_is(border_kind, kind):
     assert border_kind == kind
+
+
+@given('데이터에서 "워터 치악"이 먼저 온다')
+def water_first(overlap_page):
+    overlap_page.features.reverse()
