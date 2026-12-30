@@ -21,7 +21,7 @@ KST = timezone(timedelta(hours=9))
 RUN_PAGE_JS = REPO_ROOT / "tests" / "fakes" / "run_page.js"
 
 
-def _node():
+def node_path():
     node = shutil.which("node")
     if node is None:
         # CI에서 Node가 사라졌는데 조용히 건너뛰면 화면 함수 검증이 통째로 빠진다.
@@ -33,7 +33,7 @@ def _node():
 
 def _run_js(expression):
     """map-core.js를 core로 불러 expression을 계산하고 JSON으로 돌려받는다."""
-    node = _node()
+    node = node_path()
     code = f"const core = require({json.dumps(str(MAP_CORE_JS))});\n"
     code += f"console.log(JSON.stringify({expression}));"
     out = subprocess.run([node, "-e", code], capture_output=True, text=True, check=True, timeout=30).stdout
@@ -186,7 +186,7 @@ _GEOLOCATION_MODES = {"응답하지 않으면": "silent", "거부하면": "denie
 @when(parsers.re(r"지도 화면을 열고 위치 권한 창에 (?P<answer>응답하지 않으면|거부하면|허용하면)"))
 def open_map_page(js_case, answer):
     out = subprocess.run(
-        [_node(), str(RUN_PAGE_JS), str(REPO_ROOT / "docs"), _GEOLOCATION_MODES[answer]],
+        [node_path(), str(RUN_PAGE_JS), str(REPO_ROOT / "docs"), _GEOLOCATION_MODES[answer]],
         capture_output=True,
         text=True,
         check=True,

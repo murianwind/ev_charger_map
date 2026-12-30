@@ -301,6 +301,37 @@
     font-size: 11.5px;
   }
 
+  .popup .group-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 0;
+    border: none;
+    border-top: 1px solid var(--line);
+    background: none;
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .popup .group-item:hover { background: var(--paper); }
+  .popup .group-item:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .popup .group-item::before {
+    content: "";
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid #777;
+    border-bottom: 2px solid #777;
+    transform: rotate(-45deg);
+  }
+  .popup .group-item.open::before { transform: rotate(45deg); }
+  .popup .group-item.open .group-name { font-weight: 700; }
+  .popup .group-name { flex: 1; }
+  .popup .group-detail { padding: 0 0 10px 14px; }
+
   .tesla-badge {
     display: inline-block;
     margin-bottom: 6px;
@@ -449,18 +480,23 @@ const MARKER_BORDER_STYLES = {
   normal: { color: "#ffffff", width: 1.5 },
 };
 
-function getMarkerImage(fillColor, borderKind) {
+// count를 주면 겹친 충전소 수를 적은 큰 마커를 만든다.
+function getMarkerImage(fillColor, borderKind, count) {
   const style = MARKER_BORDER_STYLES[borderKind] || MARKER_BORDER_STYLES.normal;
-  const size = 12;
-  const key = `${fillColor}|${style.color}|${style.width}`;
+  const size = count ? GROUP_MARKER_SIZE : MARKER_SIZE;
+  const key = `${fillColor}|${style.color}|${style.width}|${count || ""}`;
   if (markerImageCache.has(key)) return markerImageCache.get(key);
 
   const r = size / 2 - style.width / 2;
+  const label = count
+    ? `<text x="50%" y="50%" dy="0.36em" text-anchor="middle" font-family="sans-serif" ` +
+      `font-size="14" font-weight="700" fill="#ffffff">${count}</text>`
+    : "";
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">` +
     `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="${fillColor}" ` +
     `stroke="${style.color}" stroke-width="${style.width}" ` +
-    `style="filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));" /></svg>`;
+    `style="filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));" />${label}</svg>`;
   const dataUri = "data:image/svg+xml;base64," + btoa(svg);
   const image = new kakao.maps.MarkerImage(
     dataUri,
@@ -476,25 +512,68 @@ function openPopupFor(marker, props) {
   infoWindow.open(map, marker);
   popupOpen = true;
   openPopupLatLng = marker.getPosition();
+  openGroup = null;
+}
+
+// 지금 열려 있는 겹친 충전소 목록: { marker, features, openIndex }.
+let openGroup = null;
+
+function openGroupPopup(marker, features, openIndex) {
+  popupOpen = true;
+  openPopupLatLng = marker.getPosition();
+  openGroup = { marker, features, openIndex };
+  renderGroupPopup();
+}
+
+// 항목을 펼치면 팝업 높이가 바뀌므로 다시 열어 화면 안에 들어오게 하고, 스크롤 위치는 지킨다.
+function renderGroupPopup() {
+  const scrollTop = document.querySelector(".popup")?.scrollTop || 0;
+  infoWindow.setContent(buildGroupPopup(openGroup.features.map((f) => f.properties), openGroup.openIndex));
+  infoWindow.open(map, openGroup.marker);
+  const popup = document.querySelector(".popup");
+  if (popup) popup.scrollTop = scrollTop;
+}
+
+function toggleGroupItem(index) {
+  kakao.maps.event.preventMap(); // 목록을 누른 것이 지도 클릭(팝업 닫기)으로 번지지 않게 한다.
+  openGroup.openIndex = openGroup.openIndex === index ? null : index;
+  renderGroupPopup();
 }
 
 function closePopup() {
   infoWindow.close();
   popupOpen = false;
   openPopupLatLng = null;
+  openGroup = null;
   renderVisible(); // 팝업 여는 동안 놓친 화면 변화가 있으면 이제 반영
 }
 
-function makeMarker(feature) {
-  const [lng, lat] = feature.geometry.coordinates;
-  const props = feature.properties;
-  const color = stationColor(props.chargers);
+// 충전소 하나 또는 겹친 여러 곳을 마커 하나로 만든다. 위치는 첫 충전소의 실제 좌표다.
+function makeMarker(features) {
+  const [lng, lat] = features[0].geometry.coordinates;
+  const propsList = features.map((f) => f.properties);
+  const single = features.length === 1;
   const marker = new kakao.maps.Marker({
     position: new kakao.maps.LatLng(lat, lng),
-    image: getMarkerImage(color, markerBorderKind(props)),
+    image: single
+      ? getMarkerImage(stationColor(propsList[0].chargers), markerBorderKind(propsList[0]))
+      : getMarkerImage(groupFillColor(propsList), groupBorderKind(propsList), features.length),
   });
-  kakao.maps.event.addListener(marker, "click", () => openPopupFor(marker, props));
+  kakao.maps.event.addListener(marker, "click", () => {
+    if (single) openPopupFor(marker, propsList[0]);
+    else openGroupPopup(marker, features, null);
+  });
   return marker;
+}
+
+// 화면에서 마커가 겹치는 충전소끼리 묶는다.
+function groupByScreenOverlap(features) {
+  const projection = map.getProjection();
+  const points = features.map((f) => {
+    const [lng, lat] = f.geometry.coordinates;
+    return projection.containerPointFromCoords(new kakao.maps.LatLng(lat, lng));
+  });
+  return groupOverlapping(points).map((members) => members.map((i) => features[i]));
 }
 
 // 현재 화면에 보여줄 개수가 이 값 이하면, 클러스터링(숫자 뭉치) 없이
@@ -505,6 +584,7 @@ function makeMarker(feature) {
 const UNCLUSTER_THRESHOLD = 500;
 
 let plainMarkers = []; // 클러스터러를 안 거치고 지도에 직접 얹은 마커들
+let renderedGroups = []; // 지금 그려진 마커별 { marker, features }
 
 function clearAllMarkers() {
   clusterer.clear();
@@ -528,7 +608,11 @@ function renderVisible() {
 
   const capped = withinBounds.length > MAX_MARKERS;
   const toRender = capped ? withinBounds.slice(0, MAX_MARKERS) : withinBounds;
-  const markers = toRender.map(makeMarker);
+  // 클러스터러가 숫자 뭉치를 만드는 화면에서는 충전소를 하나씩 넘겨야 개수가 맞는다.
+  const clustered = withinBounds.length > UNCLUSTER_THRESHOLD && map.getLevel() >= CLUSTER_MIN_LEVEL;
+  const groups = clustered ? toRender.map((f) => [f]) : groupByScreenOverlap(toRender);
+  renderedGroups = groups.map((features) => ({ marker: makeMarker(features), features }));
+  const markers = renderedGroups.map((g) => g.marker);
 
   clearAllMarkers();
   if (withinBounds.length <= UNCLUSTER_THRESHOLD) {
@@ -682,11 +766,17 @@ function goToStation(feature) {
   const latlng = new kakao.maps.LatLng(lat, lng);
   setBoundsForRadius(latlng, RADIUS_KM);
   renderVisible();
-  infoWindow.setContent(buildPopup(feature.properties));
-  infoWindow.setPosition(latlng);
-  infoWindow.open(map);
-  popupOpen = true;
-  openPopupLatLng = latlng;
+  const group = renderedGroups.find((g) => g.features.length > 1 && g.features.includes(feature));
+  if (group) {
+    openGroupPopup(group.marker, group.features, group.features.indexOf(feature));
+  } else {
+    infoWindow.setContent(buildPopup(feature.properties));
+    infoWindow.setPosition(latlng);
+    infoWindow.open(map);
+    popupOpen = true;
+    openPopupLatLng = latlng;
+    openGroup = null;
+  }
   clearSearch();
 }
 
@@ -719,15 +809,19 @@ function renderSearchResults(placeEntry, stationMatches) {
       `<div class="addr">${textOrDash(p.address_name || "")} — ${moveLabel}</div></div>`;
   }
 
-  if (stationMatches.length > 0) {
-    html += `<div class="search-result-section-title">충전소 (${stationMatches.length}건)</div>`;
-    stationMatches.forEach((f, idx) => {
-      html +=
-        `<div class="search-result-item" data-kind="station" data-idx="${idx}">` +
+  const { superchargers, others } = splitSuperchargers(stationMatches);
+  const ordered = [...superchargers, ...others]; // data-idx가 가리키는 순서
+  const stationSection = (title, features) => {
+    if (features.length === 0) return "";
+    const items = features.map(
+      (f) =>
+        `<div class="search-result-item" data-kind="station" data-idx="${ordered.indexOf(f)}">` +
         `<div class="name">${textOrDash(f.properties.statNm)}</div>` +
-        `<div class="addr">${textOrDash(displayAddress(f.properties))}</div></div>`;
-    });
-  }
+        `<div class="addr">${textOrDash(displayAddress(f.properties))}</div></div>`
+    );
+    return `<div class="search-result-section-title">${title} (${features.length}건)</div>${items.join("")}`;
+  };
+  html += stationSection("수퍼차저", superchargers) + stationSection("충전소", others);
 
   if (!placeEntry && stationMatches.length === 0) {
     html = `<div class="search-result-empty">검색 결과가 없습니다.</div>`;
@@ -749,7 +843,7 @@ function renderSearchResults(placeEntry, stationMatches) {
         renderVisible();
         clearSearch();
       } else {
-        goToStation(stationMatches[parseInt(el.dataset.idx, 10)]);
+        goToStation(ordered[parseInt(el.dataset.idx, 10)]);
       }
     });
   });
