@@ -1,6 +1,6 @@
 {
  "source": "supercharge.info",
- "updatedAt": "2026-12-30T08:38:46+09:00",
+ "updatedAt": "2026-12-31T08:41:06+09:00",
  "stations": [
   {
    "statId": "TESLA-10825",
@@ -791,30 +791,6 @@
    "teslaSummary": "충전기 6개 (V3 6개) 최대 250kW",
    "lat": 37.28668,
    "lng": 127.055814,
-   "chargers": [],
-   "v3": true
-  },
-  {
-   "statId": "TESLA-6058",
-   "statNm": "행담도 모다아울렛 수퍼차저",
-   "addr": "충남 당진시 신평면 매산리 516-40",
-   "addrDetail": "",
-   "location": "",
-   "useTime": "24시간 이용가능",
-   "hours": {
-    "kind": "always"
-   },
-   "busiNm": "테슬라",
-   "busiCall": "",
-   "parkingFree": "",
-   "limitYn": "N",
-   "limitDetail": "",
-   "floorType": "",
-   "floorNum": "",
-   "isTesla": true,
-   "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
-   "lat": 36.941454,
-   "lng": 126.810368,
    "chargers": [],
    "v3": true
   },
@@ -4516,7 +4492,7 @@
   },
   {
    "statId": "TESLA-12237",
-   "statNm": "Wonju - Chiak-ro",
+   "statNm": "치악휴게소(부산방향) 수퍼차저",
    "addr": "강원특별자치도 원주시 신림면 치악로 416",
    "addrDetail": "",
    "location": "ChiAk Rest Area(Busan)",
@@ -4535,6 +4511,30 @@
    "teslaSummary": "충전기 4개 (V4 4개) 최대 500kW",
    "lat": 37.25334,
    "lng": 128.049465,
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-12687",
+   "statNm": "Dangjin-si - Seohaean Expressway",
+   "addr": "충청남도 당진시 신평면 서해안고속도로 275",
+   "addrDetail": "",
+   "location": "Haengdamdo Rest Area",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 8개 (V4 8개) 최대 325kW",
+   "lat": 36.94547,
+   "lng": 126.806281,
    "chargers": [],
    "v3": true
   },
@@ -4564,7 +4564,7 @@
   },
   {
    "statId": "TESLA-12238",
-   "statNm": "Yongin - Jubuk-ro",
+   "statNm": "용인휴게소(인천방향) 수퍼차저",
    "addr": "경기도 용인시 처인구 주북로 66-14",
    "addrDetail": "",
    "location": "Yongin Rest Area(Incheon)",
@@ -4583,6 +4583,30 @@
    "teslaSummary": "충전기 4개 (V4 4개) 최대 500kW",
    "lat": 37.247996,
    "lng": 127.239283,
+   "chargers": [],
+   "v3": true
+  },
+  {
+   "statId": "TESLA-6058",
+   "statNm": "행담도 모다아울렛 수퍼차저",
+   "addr": "충남 당진시 신평면 매산리 516-40",
+   "addrDetail": "",
+   "location": "Moda Outlet Haengdamdo Seopyeongtaek",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 8개 (V3 8개) 최대 250kW",
+   "lat": 36.940999,
+   "lng": 126.81087,
    "chargers": [],
    "v3": true
   },
