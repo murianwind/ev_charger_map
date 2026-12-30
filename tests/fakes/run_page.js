@@ -23,8 +23,10 @@ const defaultFeature = {
 const scenario = scenarioFile ? JSON.parse(fs.readFileSync(scenarioFile, "utf-8")) : {};
 const features = scenario.features || [defaultFeature];
 const actions = scenario.actions || [];
-const level = scenario.level || 5;
-const pixelsPerDegree = scenario.pixelsPerDegree || 100000;
+let level = scenario.level || 5;
+let pixelsPerDegree = scenario.pixelsPerDegree || 100000;
+const OPEN_ITEM_TOP = 300; // 펼친 항목이 팝업 안에서 놓인 위치(가짜 값)
+let fakeMap;
 
 const visible = new Set(); // 지금 지도에 올라가 있는 마커
 
@@ -64,7 +66,13 @@ const elements = {};
 const document = {
   getElementById: (id) =>
     (elements[id] = elements[id] || (id === "searchResults" ? searchResultsElement() : fakeElement())),
-  querySelector: () => null,
+  // 팝업이 있으면 스크롤 위치를 기억하는 가짜 팝업 요소를 돌려준다.
+  querySelector: (selector) => {
+    if (!popup) return null;
+    if (selector === ".popup") return popupElement;
+    if (selector === ".popup .group-item.open" && popup.includes("group-item open")) return { offsetTop: OPEN_ITEM_TOP };
+    return null;
+  },
   querySelectorAll: () => [],
   createElement: () => fakeElement(),
   addEventListener() {},
@@ -89,6 +97,10 @@ class Any {
   close() {}
 }
 class FakeMap extends Any {
+  constructor() {
+    super();
+    fakeMap = this;
+  }
   getBounds() {
     return { contain: () => true };
   }
@@ -129,9 +141,11 @@ class Size {
   }
 }
 let popup = "";
+let popupElement = { scrollTop: 0 };
 class InfoWindow extends Any {
   setContent(content) {
     popup = content;
+    popupElement = { scrollTop: 0 };
   }
   open() {}
   close() {
@@ -166,6 +180,7 @@ const kakao = {
     event: {
       addListener(target, type, handler) {
         if (type === "click") target.onClick = handler;
+        if (type === "idle") target.onIdle = handler;
       },
       preventMap() {},
     },
@@ -216,6 +231,12 @@ function clickPopupItem(name) {
 
 async function act(action) {
   if (action.type === "marker") [...visible][action.index].onClick();
+  if (action.type === "scroll") popupElement.scrollTop = action.top;
+  if (action.type === "idle") {
+    level = action.level || level;
+    pixelsPerDegree = action.pixelsPerDegree || pixelsPerDegree;
+    fakeMap.onIdle();
+  }
   if (action.type === "item") clickPopupItem(action.name);
   if (action.type === "search") {
     document.getElementById("searchInput").value = action.query;
@@ -237,6 +258,8 @@ setTimeout(async () => {
       status: elements["status-bar"].textContent,
       markerImages,
       popup,
+      popupScrollTop: popupElement.scrollTop,
+      openItemTop: OPEN_ITEM_TOP,
       search: elements.searchResults ? elements.searchResults.innerHTML : "",
     })
   );

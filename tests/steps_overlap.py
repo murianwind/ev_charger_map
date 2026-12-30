@@ -6,7 +6,7 @@ import subprocess
 import pytest
 from pytest_bdd import given, parsers, then, when
 
-from steps_frontend import RUN_PAGE_JS, node_path
+from steps_frontend import RUN_PAGE_JS, _run_js, node_path
 from support import REPO_ROOT
 
 # 가짜 지도의 투영 배율: 경도·위도 1도가 화면에서 몇 픽셀인지.
@@ -154,3 +154,60 @@ def result_order(overlap_page, first, second):
 def second_pair(overlap_page, pixels):
     lng = OFFICE_LNG + pixels / PIXELS_PER_DEGREE
     overlap_page.features += [_station(f"옆 충전소 {i}", lng, OFFICE_LAT) for i in (1, 2)]
+
+
+@given("화면에서 떨어진 곳에도 겹친 충전소 2곳이 있다")
+def far_pair(overlap_page):
+    lng = OFFICE_LNG + 0.01
+    overlap_page.features += [_station(f"먼 충전소 {i}", lng, OFFICE_LAT) for i in (1, 2)]
+
+
+@when("두 번째 마커를 누른다")
+def click_second_marker(overlap_page):
+    overlap_page.actions.append({"type": "marker", "index": 1})
+
+
+@when(parsers.parse("팝업을 {pixels:d}픽셀 내린다"))
+def scroll_popup(overlap_page, pixels):
+    overlap_page.actions.append({"type": "scroll", "top": pixels})
+
+
+@when(parsers.parse("지도를 {factor:d}배로 확대한다"))
+def zoom_in(overlap_page, factor):
+    overlap_page.actions.append(
+        {"type": "idle", "level": overlap_page.level - 2, "pixelsPerDegree": PIXELS_PER_DEGREE * factor}
+    )
+
+
+@when("지도를 움직인다")
+def move_map(overlap_page):
+    overlap_page.actions.append({"type": "idle"})
+
+
+@then(parsers.parse("팝업 스크롤 위치는 {pixels:d}이다"))
+def scroll_position(overlap_page, pixels):
+    assert overlap_page.result()["popupScrollTop"] == pixels
+
+
+@then("팝업 스크롤 위치는 펼친 항목의 위치다")
+def scrolled_to_open_item(overlap_page):
+    result = overlap_page.result()
+    assert result["popupScrollTop"] == result["openItemTop"]
+
+
+@then("팝업은 닫혀 있다")
+def popup_closed(overlap_page):
+    assert overlap_page.result()["popup"] == ""
+
+
+@when("유료주차 곳과 운영종료 곳을 묶은 테두리를 구하면", target_fixture="border_kind")
+def border_of_paid_and_closed():
+    paid = {"parkingFree": "N", "hours": {"kind": "always"}}
+    closed = {"parkingFree": "Y", "hours": {"kind": "weekday_only", "start": 0, "end": 1440}}
+    saturday = 1798250400000  # 2026-12-26 10:00 KST
+    return _run_js(f"core.groupBorderKind({json.dumps([closed, paid])}, {saturday})")
+
+
+@then(parsers.parse('테두리 종류는 "{kind}"이다'))
+def border_kind_is(border_kind, kind):
+    assert border_kind == kind

@@ -434,7 +434,7 @@ const DEFAULT_CENTER = [36.4, 127.9];
 // 13 정도가 전국이 대략 다 보이는 수준.
 const DEFAULT_LEVEL = 13;
 // 이 레벨보다 축소된(숫자가 큰) 상태에서만 클러스터링한다 — 이 값보다
-// 확대하면(숫자가 작아지면) 클러스터링을 끄고 마커를 각자 그대로 찍는다.
+// 확대하면(숫자가 작아지면) 클러스터링을 끄고, 겹치는 마커만 묶어서 찍는다.
 const CLUSTER_MIN_LEVEL = 6;
 
 const statusBar = document.getElementById("status-bar");
@@ -515,19 +515,21 @@ function openPopupFor(marker, props) {
   openGroup = null;
 }
 
-// 지금 열려 있는 겹친 충전소 목록: { marker, features, openIndex }.
+// 지금 열려 있는 겹친 충전소 목록: { marker, features, openIndex, level }.
 let openGroup = null;
 
 function openGroupPopup(marker, features, openIndex) {
   popupOpen = true;
   openPopupLatLng = marker.getPosition();
-  openGroup = { marker, features, openIndex };
-  renderGroupPopup();
+  openGroup = { marker, features, openIndex, level: map.getLevel() };
+  renderGroupPopup(0);
+  // 검색으로 고른 항목이 목록 아래쪽에 있어도 바로 보이게 한다.
+  const openItem = document.querySelector(".popup .group-item.open");
+  if (openItem) document.querySelector(".popup").scrollTop = openItem.offsetTop;
 }
 
-// 항목을 펼치면 팝업 높이가 바뀌므로 다시 열어 화면 안에 들어오게 하고, 스크롤 위치는 지킨다.
-function renderGroupPopup() {
-  const scrollTop = document.querySelector(".popup")?.scrollTop || 0;
+// 항목을 펼치면 팝업 높이가 바뀌므로 다시 열어 화면 안에 들어오게 하고, 받은 스크롤 위치로 맞춘다.
+function renderGroupPopup(scrollTop) {
   infoWindow.setContent(buildGroupPopup(openGroup.features.map((f) => f.properties), openGroup.openIndex));
   infoWindow.open(map, openGroup.marker);
   const popup = document.querySelector(".popup");
@@ -537,7 +539,7 @@ function renderGroupPopup() {
 function toggleGroupItem(index) {
   kakao.maps.event.preventMap(); // 목록을 누른 것이 지도 클릭(팝업 닫기)으로 번지지 않게 한다.
   openGroup.openIndex = openGroup.openIndex === index ? null : index;
-  renderGroupPopup();
+  renderGroupPopup(document.querySelector(".popup")?.scrollTop || 0);
 }
 
 function closePopup() {
@@ -577,9 +579,9 @@ function groupByScreenOverlap(features) {
 }
 
 // 현재 화면에 보여줄 개수가 이 값 이하면, 클러스터링(숫자 뭉치) 없이
-// 전부 개별 마커로 그대로 찍는다 — 필터를 걸어서 대상이 적어졌을 때
+// 겹치는 곳만 숫자 마커로 묶어 찍는다 — 필터를 걸어서 대상이 적어졌을 때
 // (예: NACS+DC콤보+NACS+수퍼차저만 켜면 전국이 200~300개 수준) 전국을
-// 봐도 다 흩어져서 보이게 하기 위함이다. 개수가 많으면(예: 필터 없이
+// 봐도 클러스터 대신 실제 위치에 보이게 하기 위함이다. 개수가 많으면(예: 필터 없이
 // AC완속까지 전부) 여전히 클러스터링해야 겹쳐서 안 보이는 걸 막는다.
 const UNCLUSTER_THRESHOLD = 500;
 
@@ -1083,7 +1085,9 @@ function initMap() {
   kakao.maps.event.addListener(map, "idle", () => {
     if (!dataLoaded) return;
     if (popupOpen) {
-      if (openPopupLatLng && !map.getBounds().contain(openPopupLatLng)) {
+      // 확대 레벨이 바뀌면 겹침 묶음이 달라지므로 목록 팝업은 닫고 다시 묶는다.
+      const regroup = openGroup && openGroup.level !== map.getLevel();
+      if (regroup || (openPopupLatLng && !map.getBounds().contain(openPopupLatLng))) {
         closePopup();
       }
       return;
