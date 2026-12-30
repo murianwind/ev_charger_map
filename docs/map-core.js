@@ -93,6 +93,61 @@ function markerBorderKind(props, nowMs = Date.now()) {
   return "normal";
 }
 
+// 마커 지름(px). 숫자 마커는 휴대폰에서 숫자를 읽고 누를 수 있게 크게 그린다
+// (터치 대상 최소 24px: WCAG 2.2 성공 기준 2.5.8).
+const MARKER_SIZE = 12;
+const GROUP_MARKER_SIZE = 26;
+
+// 숫자 마커는 흰 글자를 올리므로, 충전 상태 색을 글자가 읽히는 진한 색으로 바꿔 쓴다.
+const GROUP_STATUS_COLOR = {
+  "#2f7d5a": "#236044",
+  "#c98a2c": "#8a5a12",
+  "#9a968a": "#615e54",
+};
+
+function groupFillColor(propsList) {
+  return GROUP_STATUS_COLOR[stationColor(propsList.flatMap((p) => p.chargers || []))];
+}
+
+// 숫자 마커의 테두리: 수퍼차저가 하나라도 있으면 빨강, 아니면 가장 제약이 적은 곳 기준.
+function groupBorderKind(propsList, nowMs = Date.now()) {
+  const kinds = propsList.map((p) => markerBorderKind(p, nowMs));
+  return ["tesla", "normal", "paid", "closed"].find((kind) => kinds.includes(kind));
+}
+
+// 화면 좌표(px)에서 마커가 겹치는 두 묶음. 두 곳 이상인 묶음은 커진 숫자 마커의 크기로 본다.
+function markersOverlap(a, b) {
+  const size = (group) => (group.members.length > 1 ? GROUP_MARKER_SIZE : MARKER_SIZE);
+  return Math.hypot(a.anchor.x - b.anchor.x, a.anchor.y - b.anchor.y) < (size(a) + size(b)) / 2;
+}
+
+// 겹치는 마커가 남지 않을 때까지 묶어, 묶음마다 원래 순번 배열을 돌려준다.
+// 묶음의 위치는 가장 앞 순번의 위치로 고정해, 마커가 실제 좌표에서 밀려나지 않게 한다.
+function groupOverlapping(points) {
+  const groups = points.map((anchor, index) => ({ anchor, members: [index] }));
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (let i = 0; i < groups.length; i++) {
+      for (let j = i + 1; j < groups.length; j++) {
+        if (!markersOverlap(groups[i], groups[j])) continue;
+        groups[i].members.push(...groups.splice(j, 1)[0].members);
+        j--;
+        merged = true;
+      }
+    }
+  }
+  return groups.map((group) => group.members);
+}
+
+// 검색 결과를 수퍼차저와 그 밖의 충전소로 나눈다(각각의 순서는 유지).
+function splitSuperchargers(features) {
+  return {
+    superchargers: features.filter((f) => f.properties.isTesla),
+    others: features.filter((f) => !f.properties.isTesla),
+  };
+}
+
 // API 원본 문자열을 HTML에 넣기 전에 이스케이프한다. 태그 본문뿐 아니라 속성값
 // (data-*, title 등)에 넣어도 안전하도록 따옴표까지 바꾼다. 값이 비었을 때 "-"를
 // 보여주는 일은 textOrDash가 맡는다(이스케이프와 표시 규칙을 한 함수에 섞지 않는다).
@@ -161,7 +216,8 @@ function joinLocation(addrDetail, location) {
   return `${detail} ${place}`;
 }
 
-function buildPopup(props) {
+// 이름 아래에 오는 상세 내용. 단독 팝업과 겹친 충전소 목록이 함께 쓴다.
+function buildStationDetail(props) {
   // addr는 저희가 정리한 깨끗한 주소만 담고 있지만, addrDetail은 API 원본
   // 그대로라 "지하1층" 같은 짧은 정보뿐 아니라 "청주시 평생학습관"처럼
   // 시설명 전체가 들어있는 경우도 많다. 그래서 addrDetail을 주소 줄에
@@ -170,12 +226,6 @@ function buildPopup(props) {
 
   const locationText = joinLocation(props.addrDetail, props.location);
   const locationLine = locationText ? `<div class="location">${textOrDash(locationText)}</div>` : "";
-
-  const teslaBadge = props.isTesla
-    ? `<div class="tesla-badge">⚡ 테슬라 슈퍼차저</div>`
-    : "";
-
-  const closeBtn = `<button type="button" class="popup-close" onclick="closePopup()">✕</button>`;
 
   if (props.isTesla) {
     const parking = props.parkingFree === "Y" ? "무료" : props.parkingFree === "N" ? "유료" : "";
@@ -186,17 +236,12 @@ function buildPopup(props) {
     // supercharge.info는 실시간 사용 가능 여부를 제공하지 않아서,
     // 개별 커넥터 상태를 지어내지 않고 요약 정보만 보여준다.
     return `
-      <div class="popup" style="position:relative;">
-        ${closeBtn}
-        ${teslaBadge}
-        <h3>${textOrDash(props.statNm)}</h3>
-        <div class="addr">${addrLine}</div>
-        ${locationLine}
-        <div class="field"><span class="k">이용시간</span><span class="v">${textOrDash(props.useTime)}</span></div>
-        ${teslaParking}
-        <div class="note">충전기 상태 정보 미제공</div>
-        <div class="field"><span class="k">${textOrDash(props.teslaSummary)}</span></div>
-      </div>`;
+      <div class="addr">${addrLine}</div>
+      ${locationLine}
+      <div class="field"><span class="k">이용시간</span><span class="v">${textOrDash(props.useTime)}</span></div>
+      ${teslaParking}
+      <div class="note">충전기 상태 정보 미제공</div>
+      <div class="field"><span class="k">${textOrDash(props.teslaSummary)}</span></div>`;
   }
 
   const chargerRows = props.chargers
@@ -222,19 +267,58 @@ function buildPopup(props) {
     props.parkingFree === "Y" ? "무료" : props.parkingFree === "N" ? "유료" : "확인 필요";
 
   return `
+    <div class="addr">${addrLine}</div>
+    ${locationLine}
+    <div class="field"><span class="k">이용시간</span><span class="v">${textOrDash(props.useTime)}</span></div>
+    <div class="field"><span class="k">운영기관</span><span class="v">${textOrDash(props.busiNm)}</span></div>
+    <div class="field"><span class="k">이용자 제한</span><span class="v">${limitLabel}</span></div>
+    <div class="field"><span class="k">주차료</span><span class="v">${parkingLabel}</span></div>
+    <div class="field"><span class="k">지상/지하</span><span class="v">${floorLabel(props)}</span></div>
+    <div class="chargers">${chargerRows}</div>
+    ${limitNote}`;
+}
+
+function popupFrame(content) {
+  return `
     <div class="popup" style="position:relative;">
-      ${closeBtn}
-      <h3>${textOrDash(props.statNm)}</h3>
-      <div class="addr">${addrLine}</div>
-      ${locationLine}
-      <div class="field"><span class="k">이용시간</span><span class="v">${textOrDash(props.useTime)}</span></div>
-      <div class="field"><span class="k">운영기관</span><span class="v">${textOrDash(props.busiNm)}</span></div>
-      <div class="field"><span class="k">이용자 제한</span><span class="v">${limitLabel}</span></div>
-      <div class="field"><span class="k">주차료</span><span class="v">${parkingLabel}</span></div>
-      <div class="field"><span class="k">지상/지하</span><span class="v">${floorLabel(props)}</span></div>
-      <div class="chargers">${chargerRows}</div>
-      ${limitNote}
+      <button type="button" class="popup-close" onclick="closePopup()">✕</button>
+      ${content}
     </div>`;
+}
+
+function buildPopup(props) {
+  const teslaBadge = props.isTesla
+    ? `<div class="tesla-badge">⚡ 테슬라 슈퍼차저</div>`
+    : "";
+  return popupFrame(`${teslaBadge}
+      <h3>${textOrDash(props.statNm)}</h3>
+      ${buildStationDetail(props)}`);
+}
+
+// 목록 항목 오른쪽에 붙는 한 단어: 수퍼차저는 실시간 상태가 없어 종류를 적는다.
+function groupItemTag(props) {
+  if (props.isTesla) return { text: "수퍼차저", color: "#cc0000" };
+  const color = stationColor(props.chargers || []);
+  const text =
+    color === STATUS_COLOR["2"] ? "충전가능" : color === STATUS_COLOR["3"] ? "충전중" : "충전불가";
+  return { text, color: GROUP_STATUS_COLOR[color] };
+}
+
+// 겹친 충전소 목록. openIndex 항목의 상세를 그 항목 바로 아래에 펼친다(null이면 모두 접힘).
+function buildGroupPopup(propsList, openIndex) {
+  const items = propsList
+    .map((props, index) => {
+      const open = index === openIndex;
+      const tag = groupItemTag(props);
+      const detail = open ? `<div class="group-detail">${buildStationDetail(props)}</div>` : "";
+      return `
+        <button type="button" class="group-item${open ? " open" : ""}" aria-expanded="${open}" onclick="toggleGroupItem(${index})">
+          <span class="group-name">${textOrDash(props.statNm)}</span>
+          <span class="badge" style="background:${tag.color}">${tag.text}</span>
+        </button>${detail}`;
+    })
+    .join("");
+  return popupFrame(`<h3>이 위치 충전소 ${propsList.length}곳</h3>${items}`);
 }
 
 // 상태줄에는 두 종류의 안내가 따로 들어온다: 마커가 너무 많아 일부만 그렸다는
@@ -291,6 +375,11 @@ if (typeof module !== "undefined" && module.exports) {
     displayAddress,
     searchText,
     buildPopup,
+    buildGroupPopup,
+    groupOverlapping,
+    groupFillColor,
+    groupBorderKind,
+    splitSuperchargers,
     composeStatusText,
     createStatusNotices,
     locationErrorNotice,

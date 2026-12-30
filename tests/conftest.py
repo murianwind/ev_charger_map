@@ -24,6 +24,7 @@ pytest_plugins = [
     "steps_geojson_store",
     "steps_filter_rules",
     "steps_frontend",
+    "steps_overlap",
     "steps_repo_policy",
     "steps_tesla_merge",
     "steps_tesla_data",
