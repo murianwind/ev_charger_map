@@ -1,6 +1,6 @@
 {
  "source": "supercharge.info",
- "updatedAt": "2026-12-31T08:41:06+09:00",
+ "updatedAt": "2027-01-01T08:39:17+09:00",
  "stations": [
   {
    "statId": "TESLA-10825",
@@ -241,6 +241,30 @@
    "lng": 126.838271,
    "chargers": [],
    "v3": false
+  },
+  {
+   "statId": "TESLA-8558",
+   "statNm": "Pocheon-si",
+   "addr": "경기 포천시 설운동 2",
+   "addrDetail": "",
+   "location": "Emart",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 8개 (V4 8개) 최대 306kW",
+   "lat": 37.848532,
+   "lng": 127.159672,
+   "chargers": [],
+   "v3": true
   },
   {
    "statId": "TESLA-11260",
@@ -4467,6 +4491,30 @@
    "v3": true
   },
   {
+   "statId": "TESLA-12242",
+   "statNm": "Gunsan - Seohaean Expressway",
+   "addr": "전북특별자치도 군산시 성산면 서해안고속도로 141",
+   "addrDetail": "",
+   "location": "Gunsan Service Area (Mokpo)",
+   "useTime": "24시간 이용가능",
+   "hours": {
+    "kind": "always"
+   },
+   "busiNm": "테슬라",
+   "busiCall": "",
+   "parkingFree": "",
+   "limitYn": "N",
+   "limitDetail": "",
+   "floorType": "",
+   "floorNum": "",
+   "isTesla": true,
+   "teslaSummary": "충전기 4개 (V4 4개) 최대 500kW",
+   "lat": 35.98061,
+   "lng": 126.829394,
+   "chargers": [],
+   "v3": true
+  },
+  {
    "statId": "TESLA-12240",
    "statNm": "곡성휴게소(순천방향) 수퍼차저",
    "addr": "전남광주통합특별시 곡성군 겸면 가정리 산 96-6",
@@ -4516,7 +4564,7 @@
   },
   {
    "statId": "TESLA-12687",
-   "statNm": "Dangjin-si - Seohaean Expressway",
+   "statNm": "행담도휴게소 수퍼차저",
    "addr": "충청남도 당진시 신평면 서해안고속도로 275",
    "addrDetail": "",
    "location": "Haengdamdo Rest Area",
