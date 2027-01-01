@@ -1,6 +1,6 @@
 {
  "source": "supercharge.info",
- "updatedAt": "2027-01-01T08:39:17+09:00",
+ "updatedAt": "2027-01-02T08:39:15+09:00",
  "stations": [
   {
    "statId": "TESLA-10825",
@@ -4492,7 +4492,7 @@
   },
   {
    "statId": "TESLA-12242",
-   "statNm": "Gunsan - Seohaean Expressway",
+   "statNm": "군산휴게소(목포방향) 수퍼차저",
    "addr": "전북특별자치도 군산시 성산면 서해안고속도로 141",
    "addrDetail": "",
    "location": "Gunsan Service Area (Mokpo)",
